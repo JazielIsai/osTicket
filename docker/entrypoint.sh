@@ -11,6 +11,11 @@ fi
 chmod 0666 "$CONFIG"
 
 if [ "${OSTICKET_AUTO_INSTALL:-1}" = "1" ] && ! grep -qi "define('OSTINSTALLED',TRUE)" "$CONFIG"; then
+    install_lang=${OSTICKET_LANG:-en_US}
+    if [ "$install_lang" != "en_US" ] && [ ! -f "/var/www/html/include/i18n/$install_lang.phar" ]; then
+        echo "[osticket] language pack $install_lang is missing; installing in en_US"
+        install_lang=en_US
+    fi
     (
         echo "[osticket] waiting for Apache and MySQL…"
         for i in $(seq 1 90); do
@@ -26,7 +31,7 @@ if [ "${OSTICKET_AUTO_INSTALL:-1}" = "1" ] && ! grep -qi "define('OSTINSTALLED',
             --data-urlencode "helpdesk_url=${HELPDESK_URL}" \
             --data-urlencode "name=${HELPDESK_NAME}" \
             --data-urlencode "email=${HELPDESK_EMAIL}" \
-            --data-urlencode "lang_id=en_US" \
+            --data-urlencode "lang_id=$install_lang" \
             --data-urlencode "fname=${ADMIN_FIRSTNAME}" \
             --data-urlencode "lname=${ADMIN_LASTNAME}" \
             --data-urlencode "admin_email=${ADMIN_EMAIL}" \

@@ -22,8 +22,9 @@ services:
     environment:
       <<: *osticket-env
       OSTICKET_AUTO_INSTALL: "1"
+      OSTICKET_LANG: es_MX
       HELPDESK_URL: http://localhost:8080/
-      HELPDESK_NAME: Support Center
+      HELPDESK_NAME: Centro de soporte
       HELPDESK_EMAIL: support@example.com
       ADMIN_FIRSTNAME: Admin
       ADMIN_LASTNAME: User

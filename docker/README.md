@@ -14,6 +14,11 @@ docker compose up -d --build
 - En el primer arranque el contenedor `app` crea `include/ost-config.php` (ignorado por git) y ejecuta el instalador automáticamente. Desactívalo con `OSTICKET_AUTO_INSTALL=0`.
 - El servicio `cron` ejecuta `api/cron.php` cada 5 minutos (recolección de correo, SLA, etc.).
 - PHP envía el correo con `msmtp` a Mailpit.
+- Para conectar bandejas reales de Google o Microsoft 365 y habilitar SSO de
+  agentes, consulta [GOOGLE-MICROSOFT-INTEGRATION.md](GOOGLE-MICROSOFT-INTEGRATION.md).
+- Las reglas iniciales de clasificación y SLA se describen en
+  [CLASSIFICATION.md](CLASSIFICATION.md).
+- Para instalar y activar español de México, consulta [IDIOMA.md](IDIOMA.md).
 
 Reinstalar desde cero:
 
