@@ -1,0 +1,241 @@
+/*
+ * osTicket — Apple-inspired design system (shared layer)
+ *
+ * Loaded by both the client portal and the agent panel, after the legacy
+ * stylesheets. It only defines tokens and restyles generic elements
+ * (type, form controls, focus, tables, banners); each surface has its own
+ * layer on top: assets/apple/css/portal.css and assets/apple/css/scp.css.
+ */
+
+:root {
+  /* Surfaces */
+  --ap-bg: #f5f5f7;
+  --ap-surface: #ffffff;
+  --ap-surface-2: #fbfbfd;
+  --ap-glass: rgba(251, 251, 253, 0.78);
+  --ap-glass-dark: rgba(29, 29, 31, 0.72);
+
+  /* Text */
+  --ap-text: #1d1d1f;
+  --ap-text-2: #6e6e73;
+  --ap-text-3: #86868b;
+
+  /* Lines */
+  --ap-separator: rgba(0, 0, 0, 0.08);
+  --ap-separator-strong: rgba(0, 0, 0, 0.14);
+  --ap-field-border: #d2d2d7;
+
+  /* System colors */
+  --ap-blue: #0071e3;
+  --ap-blue-hover: #0077ed;
+  --ap-blue-press: #006edb;
+  --ap-link: #0066cc;
+  --ap-green: #34c759;
+  --ap-orange: #ff9f0a;
+  --ap-red: #ff3b30;
+  --ap-fill: rgba(120, 120, 128, 0.12);
+  --ap-fill-2: rgba(120, 120, 128, 0.08);
+  --ap-tint: rgba(0, 113, 227, 0.08);
+
+  /* Shape & depth */
+  --ap-radius-s: 8px;
+  --ap-radius: 12px;
+  --ap-radius-l: 18px;
+  --ap-radius-pill: 980px;
+  --ap-shadow-s: 0 1px 2px rgba(0, 0, 0, 0.04), 0 1px 1px rgba(0, 0, 0, 0.02);
+  --ap-shadow: 0 2px 8px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.06);
+  --ap-shadow-l: 0 12px 40px rgba(0, 0, 0, 0.12), 0 2px 8px rgba(0, 0, 0, 0.06);
+  --ap-focus: 0 0 0 4px rgba(0, 113, 227, 0.24);
+
+  /* Type */
+  --ap-font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro Display",
+    "Helvetica Neue", "Inter", "Segoe UI", Roboto, Arial, sans-serif;
+  --ap-font-mono: ui-monospace, "SF Mono", SFMono-Regular, Menlo, Consolas, monospace;
+  --ap-ease: cubic-bezier(0.25, 0.1, 0.25, 1);
+}
+
+/* ---------- Typography ---------- */
+
+html, body {
+  font-family: var(--ap-font) !important;
+  color: var(--ap-text);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+  letter-spacing: -0.01em;
+}
+body {
+  background: var(--ap-bg) !important;
+  line-height: 1.47;
+}
+input, select, textarea, button { font-family: inherit; }
+
+h1, h2, h3, h4 {
+  font-family: var(--ap-font);
+  color: var(--ap-text);
+  letter-spacing: -0.022em;
+}
+h1 { font-weight: 700; }
+h2, h3 { font-weight: 600; }
+
+a, .link {
+  color: var(--ap-link);
+  text-decoration: none;
+  transition: color 0.15s var(--ap-ease);
+}
+a:hover, .link:hover { text-decoration: underline; text-underline-offset: 2px; }
+
+code, pre, tt { font-family: var(--ap-font-mono); }
+
+hr {
+  border: 0;
+  height: 1px;
+  background: var(--ap-separator);
+}
+
+::selection { background: rgba(0, 113, 227, 0.2); }
+
+/* ---------- Form controls ---------- */
+
+input[type="text"],
+input[type="email"],
+input[type="password"],
+input[type="search"],
+input[type="url"],
+input[type="tel"],
+input[type="number"],
+input[type="date"],
+input:not([type]),
+select,
+textarea {
+  font-size: 14px;
+  color: var(--ap-text);
+  background-color: var(--ap-surface);
+  border: 1px solid var(--ap-field-border);
+  border-radius: var(--ap-radius-s);
+  padding: 6px 10px;
+  box-shadow: none;
+  transition: border-color 0.15s var(--ap-ease), box-shadow 0.15s var(--ap-ease);
+  box-sizing: border-box;
+  max-width: 100%;
+}
+select {
+  -webkit-appearance: none;
+  appearance: none;
+  padding-right: 28px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%236e6e73' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+}
+select[multiple] { background-image: none; padding-right: 10px; }
+
+input:focus,
+select:focus,
+textarea:focus {
+  outline: none !important;
+  border-color: var(--ap-blue) !important;
+  box-shadow: var(--ap-focus) !important;
+}
+input::placeholder, textarea::placeholder {
+  color: var(--ap-text-3);
+  font-style: normal;
+}
+
+input[type="checkbox"], input[type="radio"] {
+  accent-color: var(--ap-blue);
+}
+
+:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+
+/* ---------- Banners & messages ---------- */
+
+#msg_notice, #msg_warning, #msg_error, #msg_info,
+.warning-banner, .error-banner, .notice-banner, .info-banner {
+  border: 0 !important;
+  border-radius: var(--ap-radius) !important;
+  padding: 12px 16px 12px 44px !important;
+  margin: 0 0 16px !important;
+  font-size: 14px;
+  background-position: 16px 50% !important;
+  box-shadow: var(--ap-shadow-s);
+}
+#msg_notice, .notice-banner, #msg_info, .info-banner {
+  background-color: #e9f7ee !important; color: #0d6b2d !important;
+}
+#msg_warning, .warning-banner {
+  background-color: #fff6e5 !important; color: #8a5300 !important;
+}
+#msg_error, .error-banner {
+  background-color: #ffecea !important; color: #b3261e !important;
+}
+
+.error_bar, .warning_bar, .notice_bar,
+#error_bar, #warning_bar, #notice_bar {
+  font-size: 13px;
+  text-align: center;
+  padding: 10px 16px;
+  border: 0;
+}
+.error_bar, #error_bar { background: #ffecea; color: #b3261e; }
+.warning_bar, #warning_bar { background: #fff6e5; color: #8a5300; }
+.notice_bar, #notice_bar { background: #e9f7ee; color: #0d6b2d; }
+
+/* ---------- Third-party widgets ---------- */
+
+.select2-container--default .select2-selection--single,
+.select2-container--default .select2-selection--multiple {
+  border: 1px solid var(--ap-field-border) !important;
+  border-radius: var(--ap-radius-s) !important;
+  min-height: 32px;
+}
+.select2-container--default.select2-container--focus .select2-selection--multiple,
+.select2-container--default.select2-container--open .select2-selection--single {
+  border-color: var(--ap-blue) !important;
+  box-shadow: var(--ap-focus);
+}
+.select2-dropdown {
+  border: 1px solid var(--ap-separator-strong) !important;
+  border-radius: var(--ap-radius-s) !important;
+  box-shadow: var(--ap-shadow-l);
+  overflow: hidden;
+}
+.select2-container--default .select2-results__option--highlighted[aria-selected] {
+  background-color: var(--ap-blue) !important;
+}
+
+.redactor-box, .redactor-box.redactor-styles-on {
+  border: 1px solid var(--ap-field-border) !important;
+  border-radius: var(--ap-radius-s);
+  overflow: hidden;
+}
+.redactor-toolbar { background: var(--ap-surface-2) !important; box-shadow: none !important; border-bottom: 1px solid var(--ap-separator); }
+
+.ui-datepicker {
+  border: 1px solid var(--ap-separator-strong) !important;
+  border-radius: var(--ap-radius) !important;
+  box-shadow: var(--ap-shadow-l);
+  font-family: var(--ap-font) !important;
+  padding: 8px !important;
+  background: var(--ap-surface) !important;
+}
+.ui-datepicker .ui-widget-header {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--ap-text);
+}
+.ui-datepicker .ui-state-default {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 6px;
+  text-align: center;
+  color: var(--ap-text) !important;
+}
+.ui-datepicker .ui-state-hover { background: var(--ap-fill) !important; }
+.ui-datepicker .ui-state-active,
+.ui-datepicker .ui-state-highlight { background: var(--ap-blue) !important; color: #fff !important; }
+
+/* ---------- Motion ---------- */
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important; animation: none !important; }
+}
