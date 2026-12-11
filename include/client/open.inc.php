@@ -35,99 +35,147 @@ if ($info['topicId'] && ($topic=Topic::lookup($info['topicId']))) {
     }
 }
 
+
+// Icon for each help topic, picked from its name.
+function ap_topic_icon($name) {
+    $n = mb_strtolower($name);
+    foreach (array('acces|acceso|login|contrase|password|cuenta|account' => 'icon-key',
+                   'problem|error|falla|bug|issue|report' => 'icon-warning-sign',
+                   'feedback|sugerenc|opini|comentario' => 'icon-comments',
+                   'factur|pago|billing|invoice|payment' => 'icon-credit-card',
+                   'inquiry|consulta|pregunta|question|general' => 'icon-question-sign') as $re => $ic)
+        if (preg_match('/'.$re.'/u', $n)) return $ic;
+    return 'icon-tag';
+}
+$isCaptcha = $cfg && $cfg->isCaptchaEnabled() && (!$thisclient || !$thisclient->isValid());
 ?>
-<h1><?php echo __('Open a New Ticket');?></h1>
-<p><?php echo __('Please fill in the form below to open a new ticket.');?></p>
-<form id="ticketForm" method="post" action="open.php" enctype="multipart/form-data">
+<div class="ap-open">
+<header class="ap-open-head">
+    <h1><?php echo __('Contacta a soporte'); ?></h1>
+    <p><?php echo __('Cuéntanos qué pasa. Te enviaremos un número de seguimiento por correo y te responderemos lo antes posible.'); ?></p>
+</header>
+
+<?php if ($errors && !empty($_POST)) { ?>
+<div class="ap-open-alert" role="alert"><i class="icon-warning-sign"></i>
+    <?php echo __('Revisa los campos marcados en rojo para poder enviar tu solicitud.'); ?></div>
+<?php } ?>
+
+<div class="ap-open-grid">
+<form id="ticketForm" class="ap-open-form" method="post" action="open.php" enctype="multipart/form-data">
   <?php csrf_token(); ?>
   <input type="hidden" name="a" value="open">
-  <table width="800" cellpadding="1" cellspacing="0" border="0">
-    <tbody>
+
+  <section class="ap-step">
+    <h2 class="ap-step-title"><span class="ap-step-n">1</span><?php echo __('Tus datos'); ?></h2>
+<?php if (!$thisclient) { ?>
+    <p class="ap-step-hint"><?php echo __('Usaremos tu correo para enviarte las respuestas.'); ?></p>
+    <table class="ap-form-table"><tbody>
 <?php
-        if (!$thisclient) {
-            $uform = UserForm::getUserForm()->getForm($_POST);
-            if ($_POST) $uform->isValid();
-            $uform->render(array('staff' => false, 'mode' => 'create'));
-        }
-        else { ?>
-            <tr><td colspan="2"><hr /></td></tr>
-        <tr><td><?php echo __('Email'); ?>:</td><td><?php
-            echo $thisclient->getEmail(); ?></td></tr>
-        <tr><td><?php echo __('Client'); ?>:</td><td><?php
-            echo Format::htmlchars($thisclient->getName()); ?></td></tr>
-        <?php } ?>
-    </tbody>
-    <tbody>
-    <tr><td colspan="2"><hr />
-        <div class="form-header" style="margin-bottom:0.5em">
-        <b><?php echo __('Help Topic'); ?></b>
-        </div>
-    </td></tr>
-    <tr>
-        <td colspan="2">
-            <select id="topicId" name="topicId" onchange="javascript:
-                    var data = $(':input[name]', '#dynamic-form').serialize();
-                    $.ajax(
-                      'ajax.php/form/help-topic/' + this.value,
-                      {
-                        data: data,
-                        dataType: 'json',
-                        success: function(json) {
-                          $('#dynamic-form').empty().append(json.html);
-                          $(document.head).append(json.media);
-                        }
-                      });">
-                <option value="" selected="selected">&mdash; <?php echo __('Select a Help Topic');?> &mdash;</option>
-                <?php
-                if($public_topics) {
-                    foreach($public_topics as $id =>$name) {
-                        echo sprintf('<option value="%d" %s>%s</option>',
-                                $id, ($info['topicId']==$id)?'selected="selected"':'', $name);
-                    }
-                } ?>
-            </select>
-            <font class="error">*&nbsp;<?php echo $errors['topicId']; ?></font>
-        </td>
-    </tr>
-    </tbody>
-    <tbody id="dynamic-form">
+        $uform = UserForm::getUserForm()->getForm($_POST);
+        if ($_POST) $uform->isValid();
+        $uform->render(array('staff' => false, 'mode' => 'create'));
+?>
+    </tbody></table>
+<?php } else { ?>
+    <div class="ap-who">
+        <span class="ap-who-avatar"><?php echo Format::htmlchars(mb_strtoupper(mb_substr((string) $thisclient->getName(), 0, 1))); ?></span>
+        <span><strong><?php echo Format::htmlchars($thisclient->getName()); ?></strong>
+        <small><?php echo Format::htmlchars($thisclient->getEmail()); ?></small></span>
+    </div>
+<?php } ?>
+  </section>
+
+  <section class="ap-step">
+    <h2 class="ap-step-title"><span class="ap-step-n">2</span><?php echo __('¿Sobre qué es tu solicitud?'); ?></h2>
+    <div class="ap-topics" role="radiogroup" aria-label="<?php echo __('Help Topic'); ?>">
+<?php foreach ($public_topics as $id => $name) {
+        $parts = array_map('trim', explode('/', $name));
+        $leaf = array_pop($parts); ?>
+        <label class="ap-topic-opt">
+            <input type="radio" name="topicId" value="<?php echo (int) $id; ?>" <?php
+                if ($info['topicId'] == $id) echo 'checked'; ?>>
+            <span class="ap-topic-icon"><i class="<?php echo ap_topic_icon($name); ?>"></i></span>
+            <span class="ap-topic-name"><?php echo Format::htmlchars($leaf); ?>
+<?php if ($parts) { ?><small><?php echo Format::htmlchars(implode(' › ', $parts)); ?></small><?php } ?>
+            </span>
+        </label>
+<?php } ?>
+    </div>
+<?php if (!empty($errors['topicId'])) { ?>
+    <div class="error"><?php echo Format::htmlchars($errors['topicId']); ?></div>
+<?php } ?>
+  </section>
+
+  <section class="ap-step">
+    <h2 class="ap-step-title"><span class="ap-step-n">3</span><?php echo __('Describe lo que pasa'); ?></h2>
+    <p class="ap-step-empty"<?php if ($forms) echo ' hidden'; ?>><?php echo __('Elige un tema arriba para ver los campos que necesitamos.'); ?></p>
+    <table class="ap-form-table"><tbody id="dynamic-form">
         <?php
         $options = array('mode' => 'create');
         foreach ($forms as $form) {
             include(CLIENTINC_DIR . 'templates/dynamic-form.tmpl.php');
         } ?>
-    </tbody>
-    <tbody>
-    <?php
-    if($cfg && $cfg->isCaptchaEnabled() && (!$thisclient || !$thisclient->isValid())) {
-        if($_POST && $errors && !$errors['captcha'])
-            $errors['captcha']=__('Please re-enter the text again');
-        ?>
-    <tr class="captchaRow">
-        <td class="required"><?php echo __('CAPTCHA Text');?>:</td>
-        <td>
-            <span class="captcha"><img src="captcha.php" border="0" align="left"></span>
-            &nbsp;&nbsp;
-            <input id="captcha" type="text" name="captcha" size="6" autocomplete="off">
-            <em><?php echo __('Enter the text shown on the image.');?></em>
-            <font class="error">*&nbsp;<?php echo $errors['captcha']; ?></font>
-        </td>
-    </tr>
-    <?php
-    } ?>
-    <tr><td colspan=2>&nbsp;</td></tr>
-    </tbody>
-  </table>
-<hr/>
-  <p class="buttons" style="text-align:center;">
-        <input type="submit" value="<?php echo __('Create Ticket');?>">
-        <input type="reset" name="reset" value="<?php echo __('Reset');?>">
-        <input type="button" name="cancel" value="<?php echo __('Cancel'); ?>" onclick="javascript:
-            $('.richtext').each(function() {
-                var redactor = $(this).data('redactor');
-                if (redactor && redactor.opts.draftDelete)
-                    redactor.plugin.draft.deleteDraft();
-            });
-            window.location.href='index.php';">
-  </p>
+    </tbody></table>
+<?php if ($isCaptcha) {
+        if ($_POST && $errors && !$errors['captcha'])
+            $errors['captcha'] = __('Please re-enter the text again'); ?>
+    <div class="ap-captcha">
+        <label for="captcha"><?php echo __('Escribe el texto de la imagen'); ?></label>
+        <div><img src="captcha.php" alt="CAPTCHA">
+        <input id="captcha" type="text" name="captcha" size="6" autocomplete="off"></div>
+<?php if (!empty($errors['captcha'])) { ?><div class="error"><?php echo $errors['captcha']; ?></div><?php } ?>
+    </div>
+<?php } ?>
+  </section>
+
+  <div class="ap-open-actions">
+    <a class="ap-open-cancel" href="index.php" id="ap-open-cancel"><?php echo __('Cancelar'); ?></a>
+    <button type="submit" class="ap-open-submit"><?php echo __('Enviar solicitud'); ?></button>
+  </div>
 </form>
+
+<aside class="ap-open-aside">
+    <div class="ap-open-box">
+        <h3><?php echo __('¿Qué pasa después?'); ?></h3>
+        <ol class="ap-open-next">
+            <li><?php echo __('Recibes un correo con tu número de seguimiento.'); ?></li>
+            <li><?php echo __('Una persona de nuestro equipo revisa tu caso.'); ?></li>
+            <li><?php echo __('Te respondemos por correo y en tu solicitud.'); ?></li>
+        </ol>
+        <ul class="as-expect">
+            <li><i class="icon-time"></i> <?php echo __('Lunes a viernes, 9:00 a 18:00'); ?></li>
+            <li><i class="icon-envelope-alt"></i> <?php echo __('Respondemos en menos de 24 horas hábiles'); ?></li>
+        </ul>
+    </div>
+<?php if ($cfg && $cfg->isKnowledgebaseEnabled()) { ?>
+    <a class="ap-open-box ap-open-tip" href="kb/index.php">
+        <i class="icon-lightbulb"></i>
+        <span><strong><?php echo __('¿Ya revisaste las guías?'); ?></strong>
+        <small><?php echo __('Muchas dudas se resuelven al instante en Guías y respuestas.'); ?></small></span>
+    </a>
+<?php } ?>
+</aside>
+</div>
+</div>
+<script>
+$(function () {
+    var $dyn = $('#dynamic-form'), $empty = $('.ap-step-empty');
+    $('.ap-topics').on('change', 'input[name=topicId]', function () {
+        var data = $(':input[name]', $dyn).serialize();
+        $.ajax('ajax.php/form/help-topic/' + this.value, {
+            data: data, dataType: 'json',
+            success: function (json) {
+                $dyn.empty().append(json.html);
+                $(document.head).append(json.media);
+                $empty.prop('hidden', $.trim(json.html).length > 0);
+            }
+        });
+    });
+    $('#ap-open-cancel').on('click', function () {
+        $('.richtext').each(function () {
+            var r = $(this).data('redactor');
+            if (r && r.opts.draftDelete) r.plugin.draft.deleteDraft();
+        });
+    });
+});
+</script>
