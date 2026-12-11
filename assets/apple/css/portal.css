@@ -720,3 +720,175 @@ img.avatar { border-radius: 50%; }
   .portal-hero-search button { flex: none; width: 52px; padding: 0; font-size: 0; }
   .portal-hero-search button::before { font-family: FontAwesome; content: "\f061"; font-size: 16px; }
 }
+
+/* ==========================================================================
+   Fluid, adaptive layout
+   The page grows with the window (up to --ap-page-max) instead of a fixed
+   1080px column, with spacing and type that scale smoothly.
+   ========================================================================== */
+
+:root {
+  --ap-page-max: 1320px;
+  --ap-gutter: clamp(16px, 4vw, 48px);
+}
+@media (min-width: 1800px) { :root { --ap-page-max: 1480px; } }
+
+#content,
+.ap-topbar-inner,
+.ap-footer-inner {
+  max-width: var(--ap-page-max) !important;
+  padding-left: var(--ap-gutter) !important;
+  padding-right: var(--ap-gutter) !important;
+}
+#content { padding-top: clamp(24px, 4vw, 48px) !important; padding-bottom: clamp(40px, 5vw, 72px) !important; }
+
+/* No boxed column: the page background runs edge to edge */
+html[data-theme="dark"] body #container > #content,
+body #container > #content { background: transparent !important; box-shadow: none !important; }
+
+/* Fluid type */
+#content > h1, #content h1 { font-size: clamp(26px, 2.6vw, 36px); }
+#landing_page .thread-body h1,
+#landing_page h1 { font-size: clamp(30px, 4.2vw, 52px) !important; }
+#landing_page h2, #landing_page .thread-body h2 { font-size: clamp(24px, 3vw, 38px) !important; line-height: 1.12; letter-spacing: -0.02em; }
+#landing_page .thread-body p { font-size: clamp(16px, 1.3vw, 19px); }
+.portal-hero h1, .portal-hero-title { font-size: clamp(28px, 4vw, 46px) !important; }
+
+/* Landing: content + sidebar grid that collapses on narrow screens */
+#landing_page { display: grid; grid-template-columns: minmax(0, 1fr) clamp(260px, 24vw, 340px); gap: clamp(20px, 3vw, 40px); }
+#landing_page > .portal-hero, #landing_page > div:not([class]), #landing_page > .search-form { grid-column: 1 / -1; }
+#landing_page .main-content { grid-column: 1; grid-row: 1; width: auto !important; }
+#landing_page > .sidebar { grid-column: 2; grid-row: 1; width: auto !important; position: sticky; top: 76px; }
+#content > .row > .span4 { flex-basis: clamp(260px, 24vw, 340px); width: clamp(260px, 24vw, 340px) !important; }
+
+/* Hero actions: 3 across down to tablets, stacked on phones */
+.portal-actions { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (max-width: 680px) { .portal-actions { grid-template-columns: 1fr; } }
+
+/* Tablet and below: single column, nav scrolls sideways instead of wrapping */
+@media (max-width: 900px) {
+  #landing_page { grid-template-columns: 1fr; }
+  #landing_page > .sidebar { grid-column: 1; grid-row: 2; position: static; }
+  .ap-topbar-inner { flex-wrap: wrap; height: auto; padding-top: 10px !important; padding-bottom: 10px !important; gap: 8px 16px; }
+  .ap-nav { order: 3; flex: 1 1 100%; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .ap-nav::-webkit-scrollbar { display: none; }
+  .ap-nav, .ap-nav ul { flex-wrap: nowrap !important; white-space: nowrap; }
+}
+
+/* Tables and wide content never push the page sideways */
+#content table { max-width: 100%; }
+#content .table-responsive, #ticketTable, #content > form table { display: block; overflow-x: auto; }
+#content img { max-width: 100%; height: auto; }
+
+/* Access-link form (view.php) is a table-row layout: stack it on phones */
+@media (max-width: 680px) {
+  #clientLogin > div[style*="table-row"],
+  #clientLogin > div[style*="table-row"] > div { display: block !important; width: auto !important; }
+  #clientLogin .instructions { margin-top: 16px; padding: 0 !important; border: 0 !important; }
+}
+
+/* ==========================================================================
+   Home — Apple Support style
+   Big centred title, a row of topic icons, search, popular topics, contact.
+   ========================================================================== */
+
+.as-home { --as-gap: clamp(40px, 6vw, 80px); }
+.as-home .is-blue   { --tone: var(--ap-blue); }
+.as-home .is-green  { --tone: var(--ap-green); }
+.as-home .is-orange { --tone: var(--ap-orange); }
+.as-home .is-purple { --tone: #af52de; }
+.as-home .is-pink   { --tone: #ff375f; }
+.as-home .is-teal   { --tone: #30b0c7; }
+
+.as-hero { text-align: center; padding: clamp(16px, 4vw, 48px) 0 var(--as-gap); }
+.as-title {
+  margin: 0 0 10px !important; color: var(--ap-text) !important;
+  font-size: clamp(36px, 6vw, 64px) !important; line-height: 1.05 !important;
+  font-weight: 700; letter-spacing: -0.035em;
+}
+.as-sub { margin: 0 auto clamp(28px, 4vw, 48px); max-width: 600px; font-size: clamp(17px, 1.6vw, 21px); color: var(--ap-text-2) !important; }
+
+/* Topic icons */
+.as-tiles {
+  display: flex; flex-wrap: wrap; justify-content: center;
+  gap: clamp(8px, 2vw, 20px); margin: 0 auto clamp(32px, 4vw, 48px); max-width: 980px;
+}
+.as-tile {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  width: clamp(104px, 12vw, 136px); padding: 12px 6px; border-radius: 18px;
+  color: var(--ap-text) !important; text-decoration: none !important;
+  transition: background .2s var(--ap-ease);
+}
+.as-tile:hover { background: var(--ap-tint, rgba(0,113,227,.06)); }
+.as-tile:hover .as-tile-icon { transform: scale(1.06); }
+.as-tile-icon {
+  display: grid; place-items: center; flex: none;
+  width: clamp(56px, 6vw, 72px); height: clamp(56px, 6vw, 72px); border-radius: 50%;
+  background: color-mix(in srgb, var(--tone) 14%, transparent);
+  color: var(--tone); font-size: clamp(22px, 2.4vw, 28px);
+  transition: transform .25s var(--ap-ease);
+}
+.as-tile-label { font-size: 14px; font-weight: 500; line-height: 1.3; text-align: center; }
+
+/* Search */
+.as-search { position: relative; max-width: 680px; margin: 0 auto; }
+.as-search > i { position: absolute; left: 20px; top: 50%; transform: translateY(-50%); color: var(--ap-text-3); font-size: 17px; }
+.as-search input[type=search] {
+  width: 100%; box-sizing: border-box; height: 56px; padding: 0 20px 0 50px !important;
+  font-size: 17px !important; border-radius: 14px !important;
+  border: 1px solid var(--ap-field-border) !important;
+  background: var(--ap-surface) !important; color: var(--ap-text) !important;
+}
+.as-search input[type=search]:focus { outline: none; border-color: var(--ap-blue) !important; box-shadow: 0 0 0 4px var(--ap-focus) !important; }
+
+/* Sections */
+.as-section { padding: var(--as-gap) 0 0; border-top: 1px solid var(--ap-separator); margin-top: 0; }
+.as-hero + .as-section { border-top: 1px solid var(--ap-separator); }
+.as-h2 {
+  margin: 0 0 clamp(20px, 3vw, 32px) !important; text-align: center; color: var(--ap-text) !important;
+  font-size: clamp(26px, 3.4vw, 40px) !important; font-weight: 700; letter-spacing: -0.025em;
+}
+.as-lead { text-align: center; margin: -12px auto clamp(24px, 3vw, 36px); max-width: 620px; font-size: 17px; color: var(--ap-text-2) !important; }
+
+/* Popular topics */
+.as-popular { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr)); gap: 16px; }
+.as-card {
+  display: flex; flex-direction: column; gap: 8px; min-height: 140px; padding: 22px 24px;
+  border-radius: 18px; background: var(--ap-surface); box-shadow: var(--ap-shadow-s);
+  color: var(--ap-text) !important; text-decoration: none !important;
+  transition: transform .2s var(--ap-ease), box-shadow .2s var(--ap-ease);
+}
+.as-card:hover { transform: translateY(-3px); box-shadow: var(--ap-shadow); }
+.as-card-kicker { font-size: 12px; font-weight: 600; letter-spacing: .04em; text-transform: uppercase; color: var(--ap-text-3); }
+.as-card-title { font-size: 19px; font-weight: 600; line-height: 1.3; letter-spacing: -0.01em; }
+.as-card-more { margin-top: auto; font-size: 15px; color: var(--ap-blue); }
+
+/* Contact */
+.as-contact-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 16px; max-width: 980px; margin: 0 auto; }
+.as-contact-card {
+  display: flex; flex-direction: column; align-items: center; text-align: center; gap: 10px;
+  padding: 32px 24px; border-radius: 18px; background: var(--ap-surface); box-shadow: var(--ap-shadow-s);
+  color: var(--ap-text) !important; text-decoration: none !important;
+  transition: transform .2s var(--ap-ease), box-shadow .2s var(--ap-ease);
+}
+.as-contact-card:hover { transform: translateY(-3px); box-shadow: var(--ap-shadow); }
+.as-contact-card strong { font-size: 19px; font-weight: 600; }
+.as-contact-card small { font-size: 14px; color: var(--ap-text-2); line-height: 1.45; max-width: 260px; }
+.as-contact-card:after { content: "\203A"; font-size: 22px; line-height: 1; color: var(--ap-blue); }
+
+/* Admin-editable landing text, kept quiet at the bottom */
+.as-about { margin-top: var(--as-gap); text-align: center; color: var(--ap-text-2); }
+.as-about h1, .as-about h2 { font-size: clamp(20px, 2.2vw, 26px) !important; margin: 0 0 8px !important; color: var(--ap-text) !important; }
+.as-about p { max-width: 720px; margin: 0 auto 8px !important; font-size: 15px !important; color: var(--ap-text-2) !important; }
+
+html[data-theme="dark"] .as-card,
+html[data-theme="dark"] .as-contact-card { background: var(--ap-surface) !important; box-shadow: inset 0 0 0 0.5px var(--ap-separator-strong); }
+html[data-theme="dark"] .as-tile-icon { background: color-mix(in srgb, var(--tone) 22%, transparent); }
+
+@media (max-width: 560px) {
+  .as-tiles { display: grid; grid-template-columns: repeat(3, 1fr); gap: 4px; }
+  .as-tile { width: auto; padding: 10px 2px; }
+  .as-tile-label { font-size: 12.5px; }
+  .as-card { min-height: 0; }
+}
+html[data-theme] .as-home .as-about.thread-body, .as-home .as-about.thread-body { background: transparent !important; box-shadow: none !important; border: 0 !important; padding: var(--as-gap) 0 0 !important; }
