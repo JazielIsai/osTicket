@@ -1,0 +1,140 @@
+/*
+ * osTicket — Apple-inspired theme: navigation icons (agent panel).
+ *
+ * The stock menus draw 16px GIFs as background images keyed on the link's
+ * class (see include/class.nav.php 'iconclass'). Here each class is mapped
+ * to a Font Awesome 3.2 line glyph (already bundled in css/font-awesome).
+ */
+
+#sub_nav > li > a,
+#customQ_nav .jb-overflowmenu-menu-primary li.item > a,
+#nav .inactive li a {
+  background-image: none !important;
+}
+#sub_nav > li > a,
+#customQ_nav .jb-overflowmenu-menu-primary li.item > a { padding-left: 12px !important; }
+#nav .inactive li a { padding-left: 10px !important; }
+
+#sub_nav a::before,
+#customQ_nav .jb-overflowmenu-menu-primary li.item > a::before,
+#nav li.inactive > ul a::before {
+  font-family: FontAwesome;
+  font-weight: normal;
+  font-style: normal;
+  display: inline-block;
+  width: 16px;
+  margin-right: 7px;
+  text-align: center;
+  color: var(--ap-text-3);
+  -webkit-font-smoothing: antialiased;
+  transition: color 0.15s var(--ap-ease);
+}
+#sub_nav a.active::before, #sub_nav li.active > a::before,
+#customQ_nav li.item.active > a::before, #customQ_nav li.item > a.active::before,
+#sub_nav a:hover::before, #customQ_nav li.item:hover > a::before {
+  color: var(--ap-blue);
+}
+#nav li.inactive > ul a:hover::before { color: #fff; }
+
+#sub_nav a.Ticket::before,
+#nav li.inactive > ul a.Ticket::before,
+#customQ_nav a.Ticket::before { content: "\f01c"; }
+#sub_nav a.open::before,
+#nav li.inactive > ul a.open::before,
+#customQ_nav a.open::before { content: "\f01c"; }
+#sub_nav a.newTicket::before,
+#nav li.inactive > ul a.newTicket::before,
+#customQ_nav a.newTicket::before { content: "\f055"; }
+#sub_nav a.new-task::before,
+#nav li.inactive > ul a.new-task::before,
+#customQ_nav a.new-task::before { content: "\f055"; }
+#sub_nav a.new::before,
+#nav li.inactive > ul a.new::before,
+#customQ_nav a.new::before { content: "\f055"; }
+#sub_nav a.assignedTickets::before,
+#nav li.inactive > ul a.assignedTickets::before,
+#customQ_nav a.assignedTickets::before { content: "\f007"; }
+#sub_nav a.mine::before,
+#nav li.inactive > ul a.mine::before,
+#customQ_nav a.mine::before { content: "\f007"; }
+#sub_nav a.closedTickets::before,
+#nav li.inactive > ul a.closedTickets::before,
+#customQ_nav a.closedTickets::before { content: "\f14a"; }
+#sub_nav a.closed::before,
+#nav li.inactive > ul a.closed::before,
+#customQ_nav a.closed::before { content: "\f14a"; }
+#sub_nav a.overdueTickets::before,
+#nav li.inactive > ul a.overdueTickets::before,
+#customQ_nav a.overdueTickets::before { content: "\f017"; }
+#sub_nav a.answered::before,
+#nav li.inactive > ul a.answered::before,
+#customQ_nav a.answered::before { content: "\f086"; }
+#sub_nav a.search::before,
+#nav li.inactive > ul a.search::before,
+#customQ_nav a.search::before { content: "\f002"; }
+#sub_nav a.logs::before,
+#nav li.inactive > ul a.logs::before,
+#customQ_nav a.logs::before { content: "\f080"; }
+#sub_nav a.teams::before,
+#nav li.inactive > ul a.teams::before,
+#customQ_nav a.teams::before { content: "\f0c0"; }
+#sub_nav a.users::before,
+#nav li.inactive > ul a.users::before,
+#customQ_nav a.users::before { content: "\f007"; }
+#sub_nav a.groups::before,
+#nav li.inactive > ul a.groups::before,
+#customQ_nav a.groups::before { content: "\f0c0"; }
+#sub_nav a.departments::before,
+#nav li.inactive > ul a.departments::before,
+#customQ_nav a.departments::before { content: "\f0e8"; }
+#sub_nav a.kb::before,
+#nav li.inactive > ul a.kb::before,
+#customQ_nav a.kb::before { content: "\f02d"; }
+#sub_nav a.kb-settings::before,
+#nav li.inactive > ul a.kb-settings::before,
+#customQ_nav a.kb-settings::before { content: "\f02d"; }
+#sub_nav a.faq-categories::before,
+#nav li.inactive > ul a.faq-categories::before,
+#customQ_nav a.faq-categories::before { content: "\f07c"; }
+#sub_nav a.canned::before,
+#nav li.inactive > ul a.canned::before,
+#customQ_nav a.canned::before { content: "\f086"; }
+#sub_nav a.preferences::before,
+#nav li.inactive > ul a.preferences::before,
+#customQ_nav a.preferences::before { content: "\f085"; }
+#sub_nav a.pages::before,
+#nav li.inactive > ul a.pages::before,
+#customQ_nav a.pages::before { content: "\f15c"; }
+#sub_nav a.ticket-settings::before,
+#nav li.inactive > ul a.ticket-settings::before,
+#customQ_nav a.ticket-settings::before { content: "\f145"; }
+#sub_nav a.helpTopics::before,
+#nav li.inactive > ul a.helpTopics::before,
+#customQ_nav a.helpTopics::before { content: "\f059"; }
+#sub_nav a.ticketFilters::before,
+#nav li.inactive > ul a.ticketFilters::before,
+#customQ_nav a.ticketFilters::before { content: "\f0b0"; }
+#sub_nav a.sla::before,
+#nav li.inactive > ul a.sla::before,
+#customQ_nav a.sla::before { content: "\f017"; }
+#sub_nav a.api::before,
+#nav li.inactive > ul a.api::before,
+#customQ_nav a.api::before { content: "\f084"; }
+#sub_nav a.forms::before,
+#nav li.inactive > ul a.forms::before,
+#customQ_nav a.forms::before { content: "\f022"; }
+#sub_nav a.lists::before,
+#nav li.inactive > ul a.lists::before,
+#customQ_nav a.lists::before { content: "\f0ca"; }
+#sub_nav a.emailSettings::before,
+#nav li.inactive > ul a.emailSettings::before,
+#customQ_nav a.emailSettings::before { content: "\f0e0"; }
+#sub_nav a.email-settings::before,
+#nav li.inactive > ul a.email-settings::before,
+#customQ_nav a.email-settings::before { content: "\f003"; }
+#sub_nav a.emailDiagnostic::before,
+#nav li.inactive > ul a.emailDiagnostic::before,
+#customQ_nav a.emailDiagnostic::before { content: "\f0f1"; }
+#sub_nav a.emailTemplates::before,
+#nav li.inactive > ul a.emailTemplates::before,
+#customQ_nav a.emailTemplates::before { content: "\f044"; }

@@ -142,8 +142,33 @@ if ($thisstaff->hasPerm(User::PERM_EDIT)) { ?>
         </td>
     </tr>
 </table>
-<br>
 <div class="clear"></div>
+<?php
+// Per-user ticket summary
+$uStats = array('open' => 0, 'closed' => 0, 'overdue' => 0, 'total' => 0);
+$uLast = null;
+$uRows = Ticket::objects()
+    ->filter(array('user_id' => $user->getId()))
+    ->values('status__state', 'isoverdue', 'created');
+foreach ($uRows as $r) {
+    $uStats['total']++;
+    if ($r['status__state'] == 'open') {
+        $uStats['open']++;
+        if ($r['isoverdue']) $uStats['overdue']++;
+    } elseif ($r['status__state'] == 'closed') {
+        $uStats['closed']++;
+    }
+    if (!$uLast || strtotime($r['created']) > strtotime($uLast))
+        $uLast = $r['created'];
+}
+?>
+<div class="user-stats">
+    <div class="user-stat"><span class="user-stat-value is-open"><?php echo $uStats['open']; ?></span><span class="user-stat-label"><?php echo __('Open'); ?></span></div>
+    <div class="user-stat"><span class="user-stat-value is-overdue"><?php echo $uStats['overdue']; ?></span><span class="user-stat-label"><?php echo __('Overdue'); ?></span></div>
+    <div class="user-stat"><span class="user-stat-value is-closed"><?php echo $uStats['closed']; ?></span><span class="user-stat-label"><?php echo __('Closed'); ?></span></div>
+    <div class="user-stat"><span class="user-stat-value"><?php echo $uStats['total']; ?></span><span class="user-stat-label"><?php echo __('Total'); ?></span></div>
+    <div class="user-stat user-stat-wide"><span class="user-stat-value is-date"><?php echo $uLast ? Format::relativeTime(Misc::db2gmtime($uLast)) : '—'; ?></span><span class="user-stat-label"><?php echo __('Última solicitud'); ?></span></div>
+</div>
 <ul class="clean tabs" id="user-view-tabs">
     <li class="active"><a href="#tickets"><i
     class="icon-list-alt"></i>&nbsp;<?php echo __('Tickets'); ?></a></li>

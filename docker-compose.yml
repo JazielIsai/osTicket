@@ -1,0 +1,70 @@
+# osTicket — local development stack
+#   docker compose up -d --build
+#   Portal:  http://localhost:8080/
+#   Agents:  http://localhost:8080/scp/
+#   Mailpit: http://localhost:8025/
+name: osticket
+
+x-osticket-env: &osticket-env
+  DB_HOST: db
+  DB_NAME: osticket
+  DB_USER: osticket
+  DB_PASS: osticket
+  DB_PREFIX: ost_
+
+services:
+  app:
+    build: ./docker
+    ports:
+      - "8080:80"
+    volumes:
+      - ./:/var/www/html
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/osticket.ini:ro
+      - ./docker/apache-osticket.conf:/etc/apache2/conf-enabled/zz-osticket.conf:ro
+    environment:
+      <<: *osticket-env
+      OSTICKET_AUTO_INSTALL: "1"
+      OSTICKET_LANG: es_MX
+      HELPDESK_URL: http://localhost:8080/
+      HELPDESK_NAME: Centro de soporte
+      HELPDESK_EMAIL: support@example.com
+      ADMIN_FIRSTNAME: Admin
+      ADMIN_LASTNAME: User
+      ADMIN_EMAIL: admin@example.com
+      ADMIN_USERNAME: ostadmin
+      ADMIN_PASSWORD: Admin1234!
+    depends_on:
+      db:
+        condition: service_healthy
+
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: osticket
+      MYSQL_USER: osticket
+      MYSQL_PASSWORD: osticket
+    volumes:
+      - db-data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "127.0.0.1", "-uroot", "-proot"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+
+  mailpit:
+    image: axllent/mailpit:latest
+    ports:
+      - "8025:8025"
+
+  cron:
+    build: ./docker
+    entrypoint: ["sh", "-c", "while true; do php /var/www/html/api/cron.php || true; sleep 300; done"]
+    volumes:
+      - ./:/var/www/html
+    environment: *osticket-env
+    depends_on:
+      - app
+
+volumes:
+  db-data:

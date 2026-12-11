@@ -1,0 +1,342 @@
+/*
+ * osTicket — Apple-inspired dark appearance.
+ *
+ * Active when <html data-theme="dark">, which assets/apple/js/theme.js sets
+ * from the visitor's choice or, by default, from the system appearance.
+ * Most of the theme reads the tokens, so swapping them does the heavy
+ * lifting; the rest of this file covers legacy osTicket styles that
+ * hardcode light colors.
+ */
+
+html[data-theme="dark"] {
+  color-scheme: dark;
+
+  --ap-bg: #000000;
+  --ap-surface: #1c1c1e;
+  --ap-surface-2: #242426;
+  --ap-glass: rgba(28, 28, 30, 0.72);
+  --ap-glass-dark: rgba(0, 0, 0, 0.72);
+
+  --ap-text: #f5f5f7;
+  --ap-text-2: #a1a1a6;
+  --ap-text-3: #8e8e93;
+
+  --ap-separator: rgba(255, 255, 255, 0.08);
+  --ap-separator-strong: rgba(255, 255, 255, 0.15);
+  --ap-field-border: #48484a;
+
+  --ap-blue: #0a84ff;
+  --ap-blue-hover: #409cff;
+  --ap-blue-press: #0071e3;
+  --ap-link: #2997ff;
+  --ap-green: #30d158;
+  --ap-orange: #ff9f0a;
+  --ap-red: #ff453a;
+  --ap-fill: rgba(118, 118, 128, 0.24);
+  --ap-fill-2: rgba(118, 118, 128, 0.16);
+  --ap-tint: rgba(10, 132, 255, 0.18);
+
+  --ap-shadow-s: 0 1px 2px rgba(0, 0, 0, 0.4);
+  --ap-shadow: 0 2px 8px rgba(0, 0, 0, 0.35), 0 8px 24px rgba(0, 0, 0, 0.35);
+  --ap-shadow-l: 0 12px 40px rgba(0, 0, 0, 0.6), 0 2px 8px rgba(0, 0, 0, 0.4);
+  --ap-focus: 0 0 0 4px rgba(10, 132, 255, 0.35);
+}
+
+html[data-theme="dark"] body { color: var(--ap-text); }
+html[data-theme="dark"] ::selection { background: rgba(10, 132, 255, 0.4); }
+
+/* ---------- Generic legacy surfaces ---------- */
+
+html[data-theme="dark"] #content,
+html[data-theme="dark"] .dialog,
+html[data-theme="dark"] .ui-dialog,
+html[data-theme="dark"] .tab_content,
+html[data-theme="dark"] #ticket_tabs_container,
+html[data-theme="dark"] .thread-body,
+html[data-theme="dark"] .thread-entry .header,
+html[data-theme="dark"] .ui-widget-content,
+html[data-theme="dark"] .popover, html[data-theme="dark"] .tip_box,
+html[data-theme="dark"] .tip_content {
+  background-color: var(--ap-surface) !important;
+  color: var(--ap-text) !important;
+  border-color: var(--ap-separator-strong) !important;
+}
+html[data-theme="dark"] .dialog,
+html[data-theme="dark"] .action-dropdown, html[data-theme="dark"] .dropdown .dropdown-menu,
+html[data-theme="dark"] div.dropdown-menu, html[data-theme="dark"] .dropdown > ul,
+html[data-theme="dark"] #customQ_nav ul li.item div.customQ-dropdown,
+html[data-theme="dark"] #nav li.inactive > ul {
+  background: rgba(44, 44, 46, 0.92) !important;
+}
+html[data-theme="dark"] .action-dropdown a, html[data-theme="dark"] .dropdown a,
+html[data-theme="dark"] #nav .inactive li a { color: var(--ap-text) !important; }
+html[data-theme="dark"] #nav li.inactive:hover > a { background: rgba(255, 255, 255, 0.08); }
+html[data-theme="dark"] .sticky.bar.fixed,
+html[data-theme="dark"] .sticky.bar.opaque { background: rgba(28, 28, 30, 0.86) !important; }
+
+html[data-theme="dark"] h1, html[data-theme="dark"] h2,
+html[data-theme="dark"] h3, html[data-theme="dark"] h4,
+html[data-theme="dark"] #content h2 a, html[data-theme="dark"] .sticky.bar h2 a,
+html[data-theme="dark"] label, html[data-theme="dark"] th,
+html[data-theme="dark"] td, html[data-theme="dark"] p, html[data-theme="dark"] li,
+html[data-theme="dark"] .faded, html[data-theme="dark"] legend { color: inherit; }
+html[data-theme="dark"] .faded, html[data-theme="dark"] .muted,
+html[data-theme="dark"] small, html[data-theme="dark"] .help-tip { color: var(--ap-text-2) !important; }
+
+/* Tables */
+html[data-theme="dark"] table.list,
+html[data-theme="dark"] table.list tbody td,
+html[data-theme="dark"] table.form_table,
+html[data-theme="dark"] table.dashboard-stats,
+html[data-theme="dark"] .table {
+  background: transparent !important;
+  color: var(--ap-text) !important;
+  border-color: var(--ap-separator) !important;
+}
+html[data-theme="dark"] table.list thead th,
+html[data-theme="dark"] table.list thead th a,
+html[data-theme="dark"] table.form_table thead th,
+html[data-theme="dark"] table.dashboard-stats th,
+html[data-theme="dark"] .form_table th,
+html[data-theme="dark"] div.section-break, html[data-theme="dark"] .section-break {
+  background: var(--ap-surface-2) !important;
+  color: var(--ap-text-2) !important;
+  border-color: var(--ap-separator) !important;
+}
+html[data-theme="dark"] table.list tbody tr:nth-child(2n+1) td,
+html[data-theme="dark"] table.list tbody tr.odd td,
+html[data-theme="dark"] table.list tbody tr.even td { background: transparent !important; }
+html[data-theme="dark"] table.list tbody tr:hover td,
+html[data-theme="dark"] table.list tbody tr.highlight td { background: var(--ap-fill-2) !important; }
+html[data-theme="dark"] table td, html[data-theme="dark"] table th { border-color: var(--ap-separator) !important; }
+html[data-theme="dark"] table.list tfoot td { background: transparent !important; color: var(--ap-text-2) !important; }
+
+/* Form controls */
+html[data-theme="dark"] select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='10' height='6' viewBox='0 0 10 6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23a1a1a6' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+}
+html[data-theme="dark"] input, html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  background-color: var(--ap-surface-2) !important;
+  color: var(--ap-text) !important;
+  border-color: var(--ap-field-border) !important;
+}
+html[data-theme="dark"] input[type="checkbox"], html[data-theme="dark"] input[type="radio"] { background-color: transparent !important; }
+html[data-theme="dark"] .button, html[data-theme="dark"] input[type="button"],
+html[data-theme="dark"] input[type="reset"], html[data-theme="dark"] button:not(.inbox-back):not(.ap-theme-toggle) {
+  border-color: var(--ap-separator-strong) !important;
+}
+html[data-theme="dark"] .button:not(.green):not(.red):not(.action-button.primary):not(.attached),
+html[data-theme="dark"] input[type="reset"], html[data-theme="dark"] input[type="button"],
+html[data-theme="dark"] .action-button {
+  background-color: var(--ap-fill) !important;
+  color: var(--ap-text) !important;
+}
+html[data-theme="dark"] .action-button:hover { background-color: rgba(118, 118, 128, 0.36) !important; }
+html[data-theme="dark"] input[type="submit"], html[data-theme="dark"] .button.green,
+html[data-theme="dark"] .green.button { color: #fff !important; }
+
+/* Third-party widgets */
+html[data-theme="dark"] .select2-container--default .select2-selection--single,
+html[data-theme="dark"] .select2-container--default .select2-selection--multiple,
+html[data-theme="dark"] .select2-dropdown, html[data-theme="dark"] .select2-search__field {
+  background: var(--ap-surface-2) !important;
+  color: var(--ap-text) !important;
+}
+html[data-theme="dark"] .select2-container--default .select2-selection__rendered { color: var(--ap-text) !important; }
+html[data-theme="dark"] .select2-results__option { color: var(--ap-text); }
+html[data-theme="dark"] .redactor-box, html[data-theme="dark"] .redactor-styles,
+html[data-theme="dark"] .redactor-in, html[data-theme="dark"] .redactor-editor {
+  background: var(--ap-surface-2) !important;
+  color: var(--ap-text) !important;
+}
+html[data-theme="dark"] .redactor-toolbar a { color: var(--ap-text) !important; background: transparent !important; }
+html[data-theme="dark"] .redactor-toolbar a:hover { background: var(--ap-fill) !important; }
+html[data-theme="dark"] .redactor-dropdown, html[data-theme="dark"] .redactor-modal,
+html[data-theme="dark"] .redactor-context-toolbar { background: #2c2c2e !important; color: var(--ap-text) !important; }
+html[data-theme="dark"] .redactor-dropdown a { color: var(--ap-text) !important; }
+html[data-theme="dark"] .filedrop .dropzone, html[data-theme="dark"] .dropzone {
+  background: var(--ap-surface-2) !important;
+  border-color: var(--ap-separator-strong) !important;
+  color: var(--ap-text-2) !important;
+}
+html[data-theme="dark"] .ui-datepicker .ui-datepicker-title { color: var(--ap-text); }
+
+/* Banners */
+html[data-theme="dark"] #msg_notice, html[data-theme="dark"] .notice-banner,
+html[data-theme="dark"] #msg_info, html[data-theme="dark"] .info-banner,
+html[data-theme="dark"] .notice_bar, html[data-theme="dark"] #notice_bar {
+  background-color: rgba(48, 209, 88, 0.16) !important; color: #7ee2a0 !important;
+}
+html[data-theme="dark"] #msg_warning, html[data-theme="dark"] .warning-banner,
+html[data-theme="dark"] .warning_bar, html[data-theme="dark"] #warning_bar {
+  background-color: rgba(255, 159, 10, 0.16) !important; color: #ffc56b !important;
+}
+html[data-theme="dark"] #msg_error, html[data-theme="dark"] .error-banner,
+html[data-theme="dark"] .error_bar, html[data-theme="dark"] #error_bar {
+  background-color: rgba(255, 69, 58, 0.16) !important; color: #ff8a80 !important;
+}
+
+/* ---------- Agent panel ---------- */
+
+html[data-theme="dark"] .ticket_info,
+html[data-theme="dark"] #response_options > form,
+html[data-theme="dark"] .thread-entry .header {
+  background: var(--ap-surface-2) !important;
+}
+html[data-theme="dark"] .thread-entry.response .header,
+html[data-theme="dark"] .thread-entry.message .header,
+html[data-theme="dark"] .thread-entry.note .header { background: var(--ap-surface-2) !important; }
+html[data-theme="dark"] .thread-entry.note .thread-body { background: rgba(255, 214, 10, 0.08) !important; }
+html[data-theme="dark"] .thread-event, html[data-theme="dark"] .thread-event .description,
+html[data-theme="dark"] .thread-event .faded { color: var(--ap-text-2) !important; }
+html[data-theme="dark"] .thread-body *:not(a) { color: inherit !important; background-color: transparent !important; }
+html[data-theme="dark"] ul.tabs, html[data-theme="dark"] ul.tabs li a { color: var(--ap-text-2) !important; }
+html[data-theme="dark"] ul.tabs li.active a { color: var(--ap-text) !important; }
+html[data-theme="dark"] .pagination a, html[data-theme="dark"] .pagination span { color: var(--ap-text); }
+html[data-theme="dark"] #footer, html[data-theme="dark"] #footer a { color: var(--ap-text-3) !important; }
+html[data-theme="dark"] #header #logo img { filter: brightness(0) invert(1); opacity: .92; }
+html[data-theme="dark"] .ui-datepicker-trigger { filter: invert(1); }
+html[data-theme="dark"] .dashboard-stats-card ul.tabs li.active a { background: #3a3a3c; }
+html[data-theme="dark"] .dashboard-badge.danger, html[data-theme="dark"] .dashboard-delta.up,
+html[data-theme="dark"] .inbox-tag.danger, html[data-theme="dark"] .dashboard-bar-label em { color: #ff8a80; }
+html[data-theme="dark"] .dashboard-delta.down { color: #7ee2a0; }
+html[data-theme="dark"] .dashboard-metric-icon.warn { color: #ffb340; }
+html[data-theme="dark"] .dashboard-legend i[style*="#d1d1d6"] { background: #636366 !important; }
+html[data-theme="dark"] .inbox-placeholder i { opacity: .4; }
+
+/* Login screen glass card */
+html[data-theme="dark"] #loginBody #brickwall,
+html[data-theme="dark"] #loginBox, html[data-theme="dark"] #loginBody #loginBox {
+  background: rgba(28, 28, 30, 0.72) !important;
+  color: var(--ap-text) !important;
+}
+html[data-theme="dark"] #loginBody input[type="text"],
+html[data-theme="dark"] #loginBody input[type="password"] {
+  background: rgba(44, 44, 46, 0.9) !important;
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* ---------- Client portal ---------- */
+
+html[data-theme="dark"] .ap-topbar,
+html[data-theme="dark"] #header.ap-topbar { background: var(--ap-glass) !important; }
+html[data-theme="dark"] #content .front-page, html[data-theme="dark"] .ap-card,
+html[data-theme="dark"] .sidebar .content, html[data-theme="dark"] .featured-category,
+html[data-theme="dark"] #ticketForm, html[data-theme="dark"] #clientLogin,
+html[data-theme="dark"] .thread-entry {
+  color: var(--ap-text);
+}
+
+/* ---------- Theme toggle ---------- */
+
+.ap-theme-toggle {
+  display: inline-grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  margin: 0 6px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--ap-text-2);
+  font-size: 15px;
+  line-height: 1;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color .15s var(--ap-ease), color .15s var(--ap-ease);
+}
+.ap-theme-toggle:hover { background: var(--ap-fill); color: var(--ap-text); }
+.ap-theme-toggle:focus-visible { outline: 2px solid var(--ap-blue); outline-offset: 2px; }
+
+/* Fixes found while reviewing */
+html[data-theme="dark"] table.list tbody td[style*="background"] { background: transparent !important; box-shadow: none !important; }
+html[data-theme="dark"] table.list tbody td[style*="background"] > div { color: #1d1d1f !important; filter: brightness(.86) saturate(1.6); }
+html[data-theme="dark"] .redactor-placeholder::before,
+html[data-theme="dark"] .redactor-in[placeholder]:empty::before,
+html[data-theme="dark"] [placeholder]::placeholder { color: var(--ap-text-3) !important; opacity: 1; }
+html[data-theme="dark"] #line-chart-here text,
+html[data-theme="dark"] #line-chart-here tspan { fill: var(--ap-text-2) !important; }
+html[data-theme="dark"] #line-chart-here path[stroke="#000"],
+html[data-theme="dark"] #line-chart-here path[stroke="#000000"] { stroke: var(--ap-separator-strong) !important; }
+
+/* ---------- Legacy light surfaces (scp/css/scp.css) ---------- */
+
+html[data-theme="dark"] .table td:not(:empty),
+html[data-theme="dark"] .dialog .table td:not(:empty),
+html[data-theme="dark"] table tfoot td,
+html[data-theme="dark"] #ticket_notes td,
+html[data-theme="dark"] tr.disabled td, html[data-theme="dark"] tr.disabled th,
+html[data-theme="dark"] table.dashboard-stats tbody tr td,
+html[data-theme="dark"] table.dashboard-stats tbody tr:nth-child(odd),
+html[data-theme="dark"] table.dashboard-stats tbody tr:hover,
+html[data-theme="dark"] .thread-body .attachments,
+html[data-theme="dark"] .thread-entry .info, html[data-theme="dark"] #ticket_notes .info,
+html[data-theme="dark"] #ticket_actions, html[data-theme="dark"] #breadcrumbs,
+html[data-theme="dark"] .sidebar, html[data-theme="dark"] .message.bar,
+html[data-theme="dark"] div.selected-signature, html[data-theme="dark"] .freetext-files,
+html[data-theme="dark"] .type-icon, html[data-theme="dark"] #basic_search,
+html[data-theme="dark"] .tip_content textarea,
+html[data-theme="dark"] ul.bleed-left, html[data-theme="dark"] ul.bleed-left li,
+html[data-theme="dark"] .redactor-statusbar, html[data-theme="dark"] .redactor-statusbar li {
+  background: transparent !important;
+  color: var(--ap-text) !important;
+  border-color: var(--ap-separator) !important;
+}
+html[data-theme="dark"] .table td, html[data-theme="dark"] .table th,
+html[data-theme="dark"] .form_table td, html[data-theme="dark"] .form_table th { color: var(--ap-text); }
+html[data-theme="dark"] .table td.required, html[data-theme="dark"] td.required { color: var(--ap-text) !important; }
+html[data-theme="dark"] #basic_search { background: var(--ap-surface-2) !important; }
+
+/* Section headers inside dialogs and forms ("Crear nuevo usuario:") */
+html[data-theme="dark"] .dialog th, html[data-theme="dark"] .tip_box th,
+html[data-theme="dark"] .ticket_info.custom-data thead th {
+  background: var(--ap-surface-2) !important;
+  color: var(--ap-text-2) !important;
+  border: 0 !important;
+  border-radius: 8px;
+}
+html[data-theme="dark"] .dialog th em, html[data-theme="dark"] .form_table th em { color: var(--ap-text) !important; }
+html[data-theme="dark"] .dialog label, html[data-theme="dark"] .dialog td { color: var(--ap-text); }
+
+/* Thread entries and previews */
+html[data-theme="dark"] .thread-entry.system .header,
+html[data-theme="dark"] .thread-preview-entry.response .header,
+html[data-theme="dark"] .thread-preview-entry.note .header,
+html[data-theme="dark"] .thread-preview-entry.collapsed,
+html[data-theme="dark"] .thread-preview-entry.collapsed .header,
+html[data-theme="dark"] .thread-preview-entry.collapsed .thread-body { background: var(--ap-surface-2) !important; color: var(--ap-text) !important; }
+
+/* Queue dropdowns and overflow menus */
+html[data-theme="dark"] .customQ-dropdown li h4, html[data-theme="dark"] .customQ-dropdown li.top-level,
+html[data-theme="dark"] .customQ-dropdown li.personalQ,
+html[data-theme="dark"] .customQ-dropdown ul li.subQ > ul,
+html[data-theme="dark"] .jb-overflowmenu .jb-overflowmenu-container,
+html[data-theme="dark"] .jb-overflowmenu-menu-secondary,
+html[data-theme="dark"] .jb-overflowmenu-menu-secondary div.customQ-dropdown,
+html[data-theme="dark"] .manageQ ul {
+  background: #2c2c2e !important;
+  color: var(--ap-text) !important;
+  border-color: var(--ap-separator-strong) !important;
+}
+html[data-theme="dark"] .customQ-dropdown a, html[data-theme="dark"] .jb-overflowmenu-menu-secondary a { color: var(--ap-text) !important; }
+html[data-theme="dark"] .jb-overflowmenu-menu-secondary li.item:hover,
+html[data-theme="dark"] .quicknote a.action, html[data-theme="dark"] .floating-options a.action { background: var(--ap-fill) !important; }
+
+/* Disabled controls and quiet buttons (e.g. "Cambiar contraseña") */
+html[data-theme="dark"] input:disabled, html[data-theme="dark"] select:disabled,
+html[data-theme="dark"] textarea:disabled { opacity: .55; }
+html[data-theme="dark"] .action-button[disabled], html[data-theme="dark"] .button[disabled],
+html[data-theme="dark"] .action-button.disabled { opacity: .55; }
+html[data-theme="dark"] input[type="checkbox"] { accent-color: var(--ap-blue); }
+
+/* Knowledgebase category list */
+html[data-theme="dark"] ul.bleed-left li .faded, html[data-theme="dark"] .faq-title,
+html[data-theme="dark"] #faq, html[data-theme="dark"] .faq-content { color: var(--ap-text-2) !important; }
+html[data-theme="dark"] ul.bleed-left li img, html[data-theme="dark"] img[src*="kb-category"] { opacity: .85; }
+html[data-theme="dark"] .table td, html[data-theme="dark"] .table th,
+html[data-theme="dark"] .form_table td, html[data-theme="dark"] .form_table th { border-color: var(--ap-separator) !important; }
+html[data-theme="dark"] #content tr, html[data-theme="dark"] .dialog tr { border-color: var(--ap-separator) !important; }
+html[data-theme="dark"] #nav li.inactive:hover > a { background: rgba(255,255,255,.08) !important; }
+html[data-theme="dark"] #nav li.active > a { background: #3a3a3c !important; box-shadow: 0 1px 3px rgba(0,0,0,.4) !important; }
