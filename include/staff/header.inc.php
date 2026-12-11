@@ -73,6 +73,7 @@ if (osTicket::is_ie())
         echo sprintf('<div id="notice_bar">%s</div>', $ost->getNotice());
     ?>
     <div id="header">
+        <button type="button" class="ap-sb-open no-pjax" aria-label="<?php echo __('Menu'); ?>"><i class="icon-reorder"></i></button>
         <p id="info" class="pull-right no-pjax">
             <span class="ap-greeting"><?php echo sprintf(__('Welcome, %s.'), '<strong>'.$thisstaff->getFirstName().'</strong>'); ?></span>
            <?php
@@ -103,10 +104,20 @@ if (osTicket::is_ie())
     } ?>
     <title><?php echo ($ost && ($title=$ost->getPageTitle()))?$title:'osTicket :: '.__('Staff Control Panel'); ?></title><?php
 } # endif X_PJAX ?>
-    <ul id="nav">
+    <aside id="ap-sidebar" aria-label="<?php echo __('Navigation'); ?>">
+      <div class="ap-sb-top">
+        <a href="<?php echo ROOT_PATH ?>scp/index.php" class="no-pjax ap-sb-brand"><?php
+            echo Format::htmlchars($cfg->getTitle() ?: 'osTicket'); ?></a>
+        <button type="button" class="ap-sb-collapse no-pjax" title="<?php echo __('Collapse'); ?>" aria-label="<?php echo __('Collapse'); ?>"><i class="icon-double-angle-left"></i></button>
+      </div>
+      <div class="ap-sb-scroll">
+        <ul id="nav">
 <?php include STAFFINC_DIR . "templates/navigation.tmpl.php"; ?>
-    </ul>
-    <?php include STAFFINC_DIR . "templates/sub-navigation.tmpl.php"; ?>
+        </ul>
+        <?php include STAFFINC_DIR . "templates/sub-navigation.tmpl.php"; ?>
+      </div>
+    </aside>
+    <div class="ap-sb-scrim no-pjax"></div>
 
         <div id="content">
         <?php if(isset($errors['err'])) { ?>

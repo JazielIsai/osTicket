@@ -99,16 +99,166 @@ if ($_POST && isset($_POST['inbox_action'])) {
     }
 }
 
+// ---- Reading pane: conversation and quick reply for one ticket ----
+function inbox_ticket($id) {
+    global $thisstaff;
+    $ticket = Ticket::lookup((int) $id);
+    return ($ticket && $ticket->checkStaffPerm($thisstaff)) ? $ticket : null;
+}
+
+if (isset($_POST['inbox_action']) && $_POST['inbox_action'] === 'reply') {
+    $errors = array();
+    $ticket = inbox_ticket($_POST['ticket_id'] ?? 0);
+    $body = ThreadEntryBody::clean((string) ($_POST['body'] ?? ''));
+    $isNote = ($_POST['mode'] ?? '') === 'note';
+    $statusId = (int) ($_POST['status_id'] ?? 0);
+    $status = $statusId ? TicketStatus::lookup($statusId) : null;
+    $role = $ticket ? $ticket->getRole($thisstaff) : null;
+
+    if (!$ticket)
+        $errors['err'] = __('Ticket no encontrado');
+    elseif (!$body)
+        $errors['err'] = __('Escribe un mensaje');
+    elseif (!$isNote && (!$role || !$role->hasPerm(Ticket::PERM_REPLY)))
+        $errors['err'] = __('No tienes permiso para responder');
+    elseif ($status && $status->getState() == 'closed'
+            && (!$role || !$role->hasPerm(Ticket::PERM_CLOSE)))
+        $errors['err'] = __('No tienes permiso para cerrar tickets');
+    elseif (($lock = $ticket->getLock()) && !$lock->isExpired()
+            && $lock->getStaffId() != $thisstaff->getId())
+        $errors['err'] = __('Otro agente está trabajando en este ticket');
+
+    if (!$errors) {
+        if ($isNote) {
+            $ok = $ticket->postNote(array('note' => $body, 'title' => '',
+                'note_status_id' => $status ? $status->getId() : 0), $errors, $thisstaff);
+        } else {
+            $ok = $ticket->postReply(array('response' => $body, 'reply-to' => 'all',
+                'reply_status_id' => $status ? $status->getId() : 0), $errors);
+        }
+        if (!$ok && !$errors)
+            $errors['err'] = __('No se pudo guardar el mensaje');
+    }
+    header('Content-Type: application/json; charset=UTF-8');
+    echo json_encode($errors
+        ? array('ok' => false, 'error' => (string) ($errors['err'] ?? reset($errors)))
+        : array('ok' => true));
+    exit;
+}
+
+if (isset($_GET['preview'])) {
+    $ticket = inbox_ticket($_GET['preview']);
+    if (!$ticket) { Http::response(404, __('Ticket no encontrado')); exit; }
+    $role = $ticket->getRole($thisstaff);
+    $canReply = $role && $role->hasPerm(Ticket::PERM_REPLY);
+    $canClose = $role && $role->hasPerm(Ticket::PERM_CLOSE);
+    $user = $ticket->getOwner();
+    $assignee = $ticket->getAssignee();
+    $entries = $ticket->getThreadEntries(array('M', 'R', 'N'))->order_by('created');
+    ?>
+  <div class="ip-head">
+    <div class="ip-title">
+      <h2><?php echo Format::htmlchars($ticket->getSubject()); ?></h2>
+      <a class="inbox-btn" href="tickets.php?id=<?php echo $ticket->getId(); ?>" target="_top"><i class="icon-external-link"></i> <?php echo __('Abrir completo'); ?></a>
+    </div>
+    <div class="ip-meta">
+      <span>#<?php echo Format::htmlchars($ticket->getNumber()); ?></span>
+      <span class="ip-pill ip-<?php echo $ticket->isOpen() ? 'open' : 'closed'; ?>"><?php echo Format::htmlchars($ticket->getStatus()->getLocalName()); ?></span>
+      <span><i class="icon-user"></i> <?php echo Format::htmlchars($user ? $user->getName() : '—'); ?></span>
+      <span><i class="icon-sitemap"></i> <?php echo Format::htmlchars($ticket->getDeptName()); ?></span>
+      <span><i class="icon-flag"></i> <?php echo Format::htmlchars($ticket->getPriority()); ?></span>
+      <span><i class="icon-headphones"></i> <?php echo $assignee ? Format::htmlchars((string) $assignee) : __('Sin asignar'); ?></span>
+    </div>
+  </div>
+  <?php
+    $tasks = Task::objects()->filter(array('object_id' => $ticket->getId(), 'object_type' => ObjectModel::OBJECT_TYPE_TICKET))
+        ->order_by('-flags', 'duedate', 'created');
+    $taskList = array();
+    foreach ($tasks as $task)
+        if ($task->checkStaffPerm($thisstaff)) $taskList[] = $task;
+    $canTask = $role && $role->hasPerm(Task::PERM_CREATE);
+    $openTasks = count(array_filter($taskList, function($t) { return $t->isOpen(); }));
+    if ($taskList || $canTask) { ?>
+  <details class="ip-tasks" <?php if ($openTasks) echo 'open'; ?>>
+    <summary>
+      <i class="icon-tasks"></i> <?php echo __('Tareas'); ?>
+      <span class="inbox-count"><?php echo $openTasks; ?>/<?php echo count($taskList); ?></span>
+      <?php if ($canTask) { ?>
+      <button type="button" class="inbox-btn ip-task-add" data-ticket="<?php echo $ticket->getId(); ?>"><i class="icon-plus"></i> <?php echo __('Nueva tarea'); ?></button>
+      <?php } ?>
+    </summary>
+    <?php if ($taskList) { ?>
+    <ul>
+      <?php foreach ($taskList as $task) {
+          $due = $task->getDueDate();
+          $late = $task->isOpen() && $due && strtotime($due) < Misc::gmtime(); ?>
+      <li class="<?php echo $task->isOpen() ? '' : 'is-done'; ?>">
+        <i class="<?php echo $task->isOpen() ? 'icon-circle-blank' : 'icon-ok-sign'; ?>"></i>
+        <a href="tasks.php?id=<?php echo $task->getId(); ?>" target="_top"><?php echo Format::htmlchars($task->getTitle()); ?></a>
+        <span class="ip-task-meta">
+          <?php if ($a = $task->getAssignee()) { ?><span><i class="icon-user"></i> <?php echo Format::htmlchars((string) $a); ?></span><?php } ?>
+          <?php if ($due) { ?><span class="<?php if ($late) echo 'is-late'; ?>"><i class="icon-calendar"></i> <?php echo Format::date($due); ?></span><?php } ?>
+          <span>#<?php echo Format::htmlchars($task->getNumber()); ?></span>
+        </span>
+      </li>
+      <?php } ?>
+    </ul>
+    <?php } else { ?>
+    <p class="ip-tasks-empty"><?php echo __('Este ticket no tiene tareas.'); ?></p>
+    <?php } ?>
+  </details>
+  <?php } ?>
+  <div class="ip-thread">
+  <?php foreach ($entries as $E) {
+      $type = $E->getType();
+      $who = $E->getName() ?: $E->getPoster(); ?>
+    <article class="ip-msg ip-<?php echo $type == 'M' ? 'client' : ($type == 'N' ? 'note' : 'agent'); ?>">
+      <header>
+        <span class="ip-avatar"><?php echo Format::htmlchars(mb_strtoupper(mb_substr(trim((string) $who), 0, 1)) ?: '?'); ?></span>
+        <strong><?php echo Format::htmlchars((string) $who); ?></strong>
+        <?php if ($type == 'N') { ?><span class="ip-tag"><?php echo __('Nota interna'); ?></span><?php } ?>
+        <time><?php echo Format::datetime($E->getCreateDate()); ?></time>
+      </header>
+      <div class="ip-body thread-body"><?php echo $E->getBody()->toHtml(); ?></div>
+      <?php if ($links = $E->getAttachmentsLinks()) { ?><div class="ip-files"><i class="icon-paperclip"></i> <?php echo $links; ?></div><?php } ?>
+    </article>
+  <?php } ?>
+  </div>
+  <form class="ip-reply" method="post" action="inbox.php">
+    <?php echo csrf_token(); ?>
+    <input type="hidden" name="inbox_action" value="reply">
+    <input type="hidden" name="ticket_id" value="<?php echo $ticket->getId(); ?>">
+    <div class="ip-modes" role="tablist">
+      <?php if ($canReply) { ?>
+      <label><input type="radio" name="mode" value="reply" checked> <?php echo __('Responder al cliente'); ?></label>
+      <?php } ?>
+      <label><input type="radio" name="mode" value="note" <?php if (!$canReply) echo 'checked'; ?>> <?php echo __('Nota interna'); ?></label>
+    </div>
+    <textarea name="body" rows="4" required placeholder="<?php echo $canReply ? __('Escribe tu respuesta…') : __('Escribe una nota interna…'); ?>"></textarea>
+    <div class="ip-actions">
+      <label class="ip-status"><span><?php echo __('Estado'); ?></span>
+        <select name="status_id">
+          <option value=""><?php echo __('Sin cambios'); ?></option>
+          <?php foreach (TicketStatus::objects()->filter(array('state__in' => array('open', 'closed')))->order_by('sort') as $S) {
+              if ($S->getState() == 'closed' && !$canClose) continue;
+              if ($S->getId() == $ticket->getStatusId()) continue; ?>
+          <option value="<?php echo $S->getId(); ?>"><?php echo Format::htmlchars($S->getLocalName()); ?></option>
+          <?php } ?>
+        </select></label>
+      <span class="ip-error" role="alert"></span>
+      <button type="submit" class="inbox-btn primary"><i class="icon-reply"></i> <?php echo __('Enviar'); ?></button>
+    </div>
+  </form>
+<?php
+    exit;
+}
+
 $visibility = $thisstaff->getTicketsVisibility();
 $base = function() use ($visibility) {
     return Ticket::objects()->filter($visibility);
 };
 
-foreach ($views as $key => &$v)
-    $v['count'] = $base()->filter($v['filter'])->distinct('ticket_id')->count();
-unset($v);
-
-$tickets = $base()->filter($views[$current]['filter']);
+$applyFilters = function($tickets) use ($search, $filters) {
 if ($search !== '') {
     $tickets->filter(Q::any(array(
         'number__startswith' => $search,
@@ -130,6 +280,15 @@ if ($filters['status'] !== '')
 if ($filters['range'] !== '')
     $tickets->filter(array('created__gte' => SqlFunction::NOW()->minus(
         SqlInterval::DAY((int) $filters['range']))));
+return $tickets;
+};
+
+// View counts follow the active filters, so they match what each view shows
+foreach ($views as $key => &$v)
+    $v['count'] = $applyFilters($base()->filter($v['filter']))->distinct('ticket_id')->count();
+unset($v);
+
+$tickets = $applyFilters($base()->filter($views[$current]['filter']));
 $tickets->distinct('ticket_id')->order_by('-lastupdate');
 $matching = (clone $tickets)->count();
 
@@ -160,27 +319,84 @@ if (isset($_GET['export'])) {
     exit;
 }
 
+const INBOX_PAGE = 50;
+$page = max(1, min(200, (int) ($_GET['page'] ?? 1)));
 $tickets = $tickets
-    ->limit(100)
+    ->limit(INBOX_PAGE)->offset(($page - 1) * INBOX_PAGE)
     ->values('ticket_id', 'number', 'cdata__subject', 'user__name',
         'lastupdate', 'created', 'isoverdue', 'isanswered',
         'cdata__:priority__priority_color', 'cdata__:priority__priority_desc');
+$tickets = iterator_to_array($tickets, false);
 $currentQuery = inbox_query_string($current, $search, $filters);
+
+// Open tasks per listed ticket, one query for the whole page
+$openTasks = array();
+if ($ids = array_map(function($T) { return (int) $T['ticket_id']; }, $tickets)) {
+    foreach (Task::objects()->filter(array('object_id__in' => $ids,
+            'object_type' => ObjectModel::OBJECT_TYPE_TICKET,
+            'flags__hasbit' => TaskModel::ISOPEN))
+            ->values('object_id')->annotate(array('n' => SqlAggregate::COUNT('id'))) as $r)
+        $openTasks[(int) $r['object_id']] = (int) $r['n'];
+}
+
+function inbox_item($T) {
+    $color = $T['cdata__:priority__priority_color'];
+    if (!preg_match('/^#[0-9a-fA-F]{3,6}$/', (string) $color))
+        $color = '#c7c7cc';
+    $when = $T['lastupdate'] ?: $T['created']; ?>
+      <li><a href="tickets.php?id=<?php echo (int) $T['ticket_id']; ?>"
+          data-id="<?php echo (int) $T['ticket_id']; ?>" class="no-pjax inbox-item">
+        <div class="inbox-item-top">
+          <strong><?php echo Format::htmlchars($T['user__name'] ?: '—'); ?></strong>
+          <span class="inbox-num">#<?php echo Format::htmlchars($T['number']); ?></span>
+        </div>
+        <div class="inbox-subject"><?php
+          echo Format::htmlchars(Format::truncate($T['cdata__subject'], 70)); ?></div>
+        <div class="inbox-item-bottom">
+          <span class="inbox-dot" style="background:<?php echo $color; ?>"
+            title="<?php echo Format::htmlchars($T['cdata__:priority__priority_desc']); ?>"></span>
+          <?php if ($T['isoverdue']) { ?><span class="inbox-tag danger"><?php echo __('Vencido'); ?></span><?php } ?>
+          <?php if (!$T['isanswered']) { ?><span class="inbox-tag"><?php echo __('Sin respuesta'); ?></span><?php } ?>
+          <?php if (!empty($GLOBALS['openTasks'][(int) $T['ticket_id']])) { ?><span class="inbox-tag task" title="<?php echo __('Tareas abiertas'); ?>"><i class="icon-tasks"></i> <?php echo (int) $GLOBALS['openTasks'][(int) $T['ticket_id']]; ?></span><?php } ?>
+          <time><?php echo Format::datetime($when); ?></time>
+        </div>
+      </a></li>
+<?php
+}
+
+function inbox_more($page, $matching, $query) {
+    if ($page * INBOX_PAGE >= $matching) return; ?>
+      <li class="inbox-more"><button type="button" class="inbox-btn" data-next="inbox.php?<?php
+        echo Format::htmlchars($query.'&fragment=items&page='.($page + 1)); ?>"><?php
+        echo sprintf(__('Cargar más (%d de %d)'), $page * INBOX_PAGE, $matching); ?></button></li>
+<?php
+}
+
+// Next page of the list, appended by the "load more" button
+if (($_GET['fragment'] ?? '') === 'items') {
+    foreach ($tickets as $T) inbox_item($T);
+    inbox_more($page, $matching, $currentQuery);
+    exit;
+}
 
 $nav->setTabActive('inbox');
 $ost->addExtraHeader('<link rel="stylesheet" href="'.ROOT_PATH
     .'scp/css/inbox.css?v='.@filemtime(ROOT_DIR.'scp/css/inbox.css').'" media="all">');
 require(STAFFINC_DIR.'header.inc.php');
 ?>
-<form method="get" action="inbox.php" class="inbox-filters no-pjax" id="inbox-filters">
+<form method="get" action="inbox.php" class="inbox-filters no-pjax<?php if (count(array_filter($filters, 'strlen'))) echo ' is-open'; ?>" id="inbox-filters">
   <input type="hidden" name="view" value="<?php echo Format::htmlchars($current); ?>">
   <div class="inbox-filters-head">
-    <h2><i class="icon-filter"></i> <?php echo __('Búsqueda avanzada'); ?>
-      <?php if ($activeFilters) { ?><span class="inbox-count"><?php echo $activeFilters; ?></span><?php } ?></h2>
+    <span class="inbox-search inbox-search-main"><i class="icon-search"></i>
+      <input type="search" name="q" value="<?php echo Format::htmlchars($search); ?>"
+        placeholder="<?php echo __('Buscar por número, asunto, cliente o correo'); ?>"></span>
+    <button type="button" class="inbox-btn" id="inbox-filters-toggle" aria-expanded="<?php echo $activeFilters ? 'true' : 'false'; ?>">
+      <i class="icon-filter"></i> <?php echo __('Filtros'); ?>
+      <?php if ($active = count(array_filter($filters, 'strlen'))) { ?><span class="inbox-count"><?php echo $active; ?></span><?php } ?></button>
     <div class="inbox-filters-actions">
-      <a class="inbox-btn" href="inbox.php?<?php echo Format::htmlchars(inbox_query_string($current, $search, $filters, array('export' => 1))); ?>"><i class="icon-download-alt"></i> <?php echo __('Exportar'); ?></a>
-      <a class="inbox-btn" href="inbox.php?view=<?php echo Format::htmlchars($current); ?>"><i class="icon-undo"></i> <?php echo __('Limpiar filtros'); ?></a>
+      <?php if ($activeFilters) { ?><a class="inbox-btn" href="inbox.php?view=<?php echo Format::htmlchars($current); ?>"><i class="icon-undo"></i> <?php echo __('Limpiar'); ?></a><?php } ?>
       <button type="button" class="inbox-btn" id="inbox-save-btn"><i class="icon-bookmark"></i> <?php echo __('Guardar vista'); ?></button>
+      <a class="inbox-btn" href="inbox.php?<?php echo Format::htmlchars(inbox_query_string($current, $search, $filters, array('export' => 1))); ?>" title="<?php echo __('Exportar CSV'); ?>"><i class="icon-download-alt"></i> <?php echo __('Exportar'); ?></a>
     </div>
   </div>
   <div class="inbox-filters-grid">
@@ -201,10 +417,6 @@ require(STAFFINC_DIR.'header.inc.php');
         <?php } ?>
       </select></label>
     <?php } ?>
-    <label class="inbox-filters-search"><span><?php echo __('Buscar'); ?></span>
-      <span class="inbox-search"><i class="icon-search"></i>
-      <input type="search" name="q" value="<?php echo Format::htmlchars($search); ?>"
-        placeholder="<?php echo __('Número, asunto, cliente o correo'); ?>"></span></label>
   </div>
 </form>
 <form method="post" action="inbox.php" class="inbox-save no-pjax" id="inbox-save" hidden>
@@ -262,28 +474,9 @@ require(STAFFINC_DIR.'header.inc.php');
     $empty = true;
     foreach ($tickets as $T) {
         $empty = false;
-        $color = $T['cdata__:priority__priority_color'];
-        if (!preg_match('/^#[0-9a-fA-F]{3,6}$/', (string) $color))
-            $color = '#c7c7cc';
-        $when = $T['lastupdate'] ?: $T['created'];
-    ?>
-      <li><a href="tickets.php?id=<?php echo (int) $T['ticket_id']; ?>"
-          data-id="<?php echo (int) $T['ticket_id']; ?>" class="no-pjax inbox-item">
-        <div class="inbox-item-top">
-          <strong><?php echo Format::htmlchars($T['user__name'] ?: '—'); ?></strong>
-          <span class="inbox-num">#<?php echo Format::htmlchars($T['number']); ?></span>
-        </div>
-        <div class="inbox-subject"><?php
-          echo Format::htmlchars(Format::truncate($T['cdata__subject'], 70)); ?></div>
-        <div class="inbox-item-bottom">
-          <span class="inbox-dot" style="background:<?php echo $color; ?>"
-            title="<?php echo Format::htmlchars($T['cdata__:priority__priority_desc']); ?>"></span>
-          <?php if ($T['isoverdue']) { ?><span class="inbox-tag danger"><?php echo __('Vencido'); ?></span><?php } ?>
-          <?php if (!$T['isanswered']) { ?><span class="inbox-tag"><?php echo __('Sin respuesta'); ?></span><?php } ?>
-          <time><?php echo Format::datetime($when); ?></time>
-        </div>
-      </a></li>
-    <?php }
+        inbox_item($T);
+    }
+    inbox_more($page, $matching, $currentQuery);
     if ($empty) { ?>
       <li class="inbox-empty"><?php echo $activeFilters ? __('Ningún ticket coincide con los filtros') : __('No hay tickets en esta vista'); ?></li>
     <?php } ?>
@@ -296,56 +489,129 @@ require(STAFFINC_DIR.'header.inc.php');
       <i class="icon-envelope-alt"></i>
       <p><?php echo __('Selecciona un ticket para ver la conversación'); ?></p>
     </div>
-    <iframe id="inbox-frame" title="<?php echo __('Ticket'); ?>" hidden></iframe>
+    <div class="inbox-preview" id="inbox-preview" aria-live="polite" hidden></div>
   </section>
 </div>
 <script type="text/javascript">
 (function() {
-  var frame = document.getElementById('inbox-frame'),
+  var inbox = document.getElementById('inbox'),
+      pane = document.getElementById('inbox-preview'),
       holder = document.getElementById('inbox-placeholder'),
-      css = '#header,#nav,#sub_nav,#footer{display:none!important}'
-        + 'body,#container{margin:0!important;max-width:none!important;width:auto!important;'
-        + 'box-shadow:none!important;border-radius:0!important}'
-        + '#content{padding:16px 20px!important}';
+      current = null;
 
-  function embed() {
-    try {
-      var doc = frame.contentDocument;
-      if (!doc || doc.getElementById('inbox-embed-css')) return;
-      var s = doc.createElement('style');
-      s.id = 'inbox-embed-css';
-      s.textContent = css;
-      doc.head.appendChild(s);
-    } catch (e) {}
+  function load(id, keepScroll) {
+    pane.classList.add('is-loading');
+    return fetch('inbox.php?preview=' + encodeURIComponent(id), {credentials: 'same-origin'})
+      .then(function(r) { if (!r.ok) throw r; return r.text(); })
+      .then(function(html) {
+        if (current !== id) return;
+        pane.innerHTML = html;
+        var thread = pane.querySelector('.ip-thread');
+        if (thread) thread.scrollTop = thread.scrollHeight;   // newest message
+      })
+      .catch(function() {
+        pane.innerHTML = '<p class="inbox-empty"><?php echo Format::htmlchars(__('No se pudo cargar el ticket')); ?></p>';
+      })
+      .then(function() { pane.classList.remove('is-loading'); });
   }
-  frame.addEventListener('load', embed);
 
   function open(link) {
     var items = document.querySelectorAll('.inbox-item.active');
     for (var i = 0; i < items.length; i++) items[i].classList.remove('active');
     link.classList.add('active');
     holder.hidden = true;
-    document.getElementById('inbox').classList.add('is-reading');
-    frame.hidden = false;
-    frame.src = link.getAttribute('href');
+    pane.hidden = false;
+    inbox.classList.add('is-reading');
+    current = link.dataset.id;
+    load(current);
     if (history.replaceState) {
       var url = new URL(location.href);
-      url.searchParams.set('ticket', link.dataset.id);
+      url.searchParams.set('ticket', current);
       history.replaceState(null, '', url);
     }
   }
 
-  document.getElementById('inbox').addEventListener('click', function(e) {
+  inbox.addEventListener('click', function(e) {
+    var more = e.target.closest('.inbox-more button');
+    if (more) {
+      more.disabled = true;
+      fetch(more.dataset.next, {credentials: 'same-origin'}).then(function(r) { return r.text(); })
+        .then(function(html) {
+          var li = more.parentNode, tmp = document.createElement('ul');
+          tmp.innerHTML = html;
+          while (tmp.firstChild) li.parentNode.insertBefore(tmp.firstChild, li);
+          li.remove();
+        });
+      return;
+    }
     var link = e.target.closest('.inbox-item');
     if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     open(link);
   });
 
-  document.getElementById('inbox-back').addEventListener('click', function() {
-    document.getElementById('inbox').classList.remove('is-reading');
+  // Keyboard: ↑/↓ (or k/j) move through the list
+  document.addEventListener('keydown', function(e) {
+    if (/INPUT|TEXTAREA|SELECT/.test(e.target.tagName) || e.metaKey || e.ctrlKey || e.altKey) return;
+    var dir = (e.key === 'ArrowDown' || e.key === 'j') ? 1 : (e.key === 'ArrowUp' || e.key === 'k') ? -1 : 0;
+    if (!dir) return;
+    var items = Array.prototype.slice.call(document.querySelectorAll('.inbox-item')),
+        at = items.indexOf(document.querySelector('.inbox-item.active')),
+        next = items[Math.max(0, Math.min(items.length - 1, at + dir))];
+    if (next) { e.preventDefault(); open(next); next.scrollIntoView({block: 'nearest'}); }
   });
 
+  // Quick reply / internal note
+  pane.addEventListener('change', function(e) {
+    if (e.target.name === 'mode') {
+      var ta = pane.querySelector('.ip-reply textarea');
+      pane.querySelector('.ip-reply').classList.toggle('is-note', e.target.value === 'note');
+      ta.placeholder = e.target.value === 'note'
+        ? '<?php echo Format::htmlchars(__('Escribe una nota interna…')); ?>'
+        : '<?php echo Format::htmlchars(__('Escribe tu respuesta…')); ?>';
+    }
+  });
+  pane.addEventListener('keydown', function(e) {
+    if (e.key === 'Enter' && (e.metaKey || e.ctrlKey) && e.target.tagName === 'TEXTAREA') {
+      e.preventDefault();
+      e.target.form.requestSubmit();
+    }
+  });
+  pane.addEventListener('submit', function(e) {
+    var form = e.target.closest('.ip-reply');
+    if (!form) return;
+    e.preventDefault();
+    var btn = form.querySelector('button[type=submit]'), err = form.querySelector('.ip-error');
+    btn.disabled = true; err.textContent = '';
+    fetch('inbox.php', {method: 'POST', body: new FormData(form), credentials: 'same-origin'})
+      .then(function(r) { return r.json(); })
+      .then(function(res) {
+        if (!res.ok) { err.textContent = res.error; btn.disabled = false; return; }
+        var item = document.querySelector('.inbox-item.active .inbox-tag:not(.danger)');
+        if (item && form.querySelector('input[name=mode]:checked').value === 'reply') item.remove();
+        load(current);
+      })
+      .catch(function() {
+        err.textContent = '<?php echo Format::htmlchars(__('No se pudo enviar. Inténtalo de nuevo.')); ?>';
+        btn.disabled = false;
+      });
+  });
+
+  // New task: osTicket's own dialog, then refresh the pane
+  pane.addEventListener('click', function(e) {
+    var btn = e.target.closest('.ip-task-add');
+    if (!btn) return;
+    e.preventDefault();
+    if (!window.jQuery || !jQuery.dialog) { location.href = 'tickets.php?id=' + btn.dataset.ticket + '#tasks'; return; }
+    jQuery.dialog('ajax.php/tickets/' + btn.dataset.ticket + '/add-task', [201], function() { load(current); },
+      {size: 'large'});
+  });
+
+  document.getElementById('inbox-back').addEventListener('click', function() {
+    inbox.classList.remove('is-reading');
+  });
+
+  // Filters: compact bar, the selects fold away until needed
   var filterForm = document.getElementById('inbox-filters');
   function submitFilters() {
     var fields = filterForm.querySelectorAll('select, input[type=search]');
@@ -354,6 +620,10 @@ require(STAFFINC_DIR.'header.inc.php');
   }
   filterForm.addEventListener('change', function(e) { if (e.target.tagName === 'SELECT') submitFilters(); });
   filterForm.addEventListener('submit', function(e) { e.preventDefault(); submitFilters(); });
+  document.getElementById('inbox-filters-toggle').addEventListener('click', function() {
+    var open = filterForm.classList.toggle('is-open');
+    this.setAttribute('aria-expanded', open ? 'true' : 'false');
+  });
 
   var saveForm = document.getElementById('inbox-save');
   document.getElementById('inbox-save-btn').addEventListener('click', function() {

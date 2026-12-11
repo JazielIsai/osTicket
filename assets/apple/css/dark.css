@@ -340,3 +340,41 @@ html[data-theme="dark"] .form_table td, html[data-theme="dark"] .form_table th {
 html[data-theme="dark"] #content tr, html[data-theme="dark"] .dialog tr { border-color: var(--ap-separator) !important; }
 html[data-theme="dark"] #nav li.inactive:hover > a { background: rgba(255,255,255,.08) !important; }
 html[data-theme="dark"] #nav li.active > a { background: #3a3a3c !important; box-shadow: 0 1px 3px rgba(0,0,0,.4) !important; }
+
+/* Legacy action menus (scp/css/dropdown.css): the inner list carries the
+   white card, so every "Más" / bulk-action / sort menu needs it cleared. */
+.action-dropdown ul, .noclick-dropdown ul {
+  background: transparent !important; border: 0 !important; box-shadow: none !important;
+  border-radius: 0 !important; padding: 4px !important;
+}
+.action-dropdown, .noclick-dropdown { border-radius: var(--ap-radius) !important; overflow: visible !important; }
+.action-dropdown ul li > a, .noclick-dropdown ul li > a { border-radius: 6px; padding: 5px 10px !important; }
+.action-dropdown:before, .action-dropdown:after,
+.noclick-dropdown:before, .noclick-dropdown:after { display: none !important; }
+html[data-theme="dark"] .noclick-dropdown {
+  background: rgba(44, 44, 46, 0.96) !important;
+  border: 0.5px solid var(--ap-separator-strong) !important;
+  box-shadow: var(--ap-shadow-l) !important;
+}
+html[data-theme="dark"] .action-dropdown ul li > a,
+html[data-theme="dark"] .noclick-dropdown ul li > a,
+html[data-theme="dark"] .noclick-dropdown label { color: var(--ap-text) !important; }
+html[data-theme="dark"] .action-dropdown ul li > a.disabled,
+html[data-theme="dark"] .noclick-dropdown ul li.disabled > a { color: rgba(235, 235, 245, 0.3) !important; }
+html[data-theme="dark"] .action-dropdown ul li > a:hover { background: var(--ap-blue) !important; color: #fff !important; }
+html[data-theme="dark"] .action-dropdown ul li.danger > a:hover { background: var(--ap-red) !important; }
+html[data-theme="dark"] .action-dropdown hr, html[data-theme="dark"] .customQ-dropdown hr { border-color: var(--ap-separator-strong) !important; }
+.noclick-dropdown {
+  background: rgba(255, 255, 255, 0.96); border: 0.5px solid var(--ap-separator-strong);
+  box-shadow: var(--ap-shadow-l); border-radius: var(--ap-radius);
+}
+
+/* Thread events ("Creado por …") */
+html[data-theme="dark"] .thread-event .description,
+html[data-theme="dark"] .thread-event .description *:not(.avatar) { color: var(--ap-text-2) !important; background: transparent !important; }
+html[data-theme="dark"] .thread-event .description b,
+html[data-theme="dark"] .thread-event .description .username,
+html[data-theme="dark"] .thread-event .description a { color: var(--ap-text) !important; }
+html[data-theme="dark"] .thread-event .type-icon { background: var(--ap-surface-2, #2c2c2e) !important; border-color: var(--ap-border, #3a3a3c) !important; color: var(--ap-text) !important; }
+html[data-theme="dark"] .thread-event .type-icon::after { border-color: transparent !important; }
+html[data-theme="dark"] .thread-event .type-icon i { color: var(--ap-text-2) !important; }
