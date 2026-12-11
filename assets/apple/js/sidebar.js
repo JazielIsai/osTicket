@@ -26,4 +26,14 @@
   document.addEventListener('keydown', function (e) {
     if (e.key === 'Escape') root.classList.remove('ap-sb-open');
   });
+
+  // Queue counts load on the first hover in scp.js; the list is always
+  // visible here, so ask for them as soon as the page is ready.
+  function loadCounts() {
+    var $ = window.jQuery;
+    if ($) $('#ap-sidebar #customQ_nav li.item').first().trigger('mouseenter');
+  }
+  window.addEventListener('load', function () { setTimeout(loadCounts, 200); });
+  document.addEventListener('pjax:end', function () { setTimeout(loadCounts, 200); });
+
 })();

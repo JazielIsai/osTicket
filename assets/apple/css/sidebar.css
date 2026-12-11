@@ -17,7 +17,7 @@ html.ap-sb-collapsed { --ap-sb-w: var(--ap-sb-w-mini); }
   transition: padding-left .25s var(--ap-ease);
 }
 #header #logo { display: none !important; }
-#header { flex-direction: row !important; }
+#header { flex-direction: row !important; margin: 0 -28px !important; padding: 0 28px !important; }
 #header p#info { margin-left: auto !important; }
 
 #ap-sidebar {
@@ -145,15 +145,36 @@ html.ap-sb-collapsed .ap-sb-collapse i { transform: rotate(180deg); }
 }
 #ap-sidebar #customQ_nav #sub_nav > li.item > a > #queue-count-bucket { order: 2; margin-left: auto; color: var(--ap-text-3); font-size: 12px; }
 
+/* Child queues are listed under their parent, Finder-style */
+#ap-sidebar #customQ_nav #sub_nav > li.item > a > i.pull-right,
+#ap-sidebar #customQ_nav #sub_nav > li.item::after,
+#ap-sidebar #customQ_nav .customQ-dropdown .add-queue,
+#ap-sidebar #customQ_nav .customQ-dropdown li.top-level { display: none !important; }
 #ap-sidebar #customQ_nav ul li.item div.customQ-dropdown {
-  position: absolute !important; z-index: 10;
-  top: -6px !important; left: calc(100% + 6px) !important; right: auto !important;
-  margin: 0 !important;
+  display: block !important; position: static !important; visibility: visible !important; opacity: 1 !important;
+  width: auto !important; min-width: 0 !important; max-width: none !important;
+  margin: 1px 0 6px 26px !important; padding: 0 !important;
+  border: 0 !important; border-radius: 0 !important; background: none !important; box-shadow: none !important;
+  -webkit-backdrop-filter: none; backdrop-filter: none; overflow: visible !important;
 }
-#ap-sidebar #customQ_nav ul li.item::after {   /* hover bridge to the flyout */
-  top: 0 !important; left: 100% !important; right: auto !important;
-  width: 10px; height: 100% !important;
+#ap-sidebar #customQ_nav .customQ-dropdown ul { max-height: none !important; overflow: visible !important; margin: 0 !important; padding: 0 !important; border: 0 !important; }
+#ap-sidebar #customQ_nav .customQ-dropdown li { position: relative; list-style: none; margin: 0 !important; padding: 0 !important; border: 0 !important; background: none !important; }
+#ap-sidebar #customQ_nav .customQ-dropdown li.personalQ { height: 0; margin: 4px 0 !important; border-top: 0.5px solid var(--ap-separator) !important; }
+#ap-sidebar #customQ_nav .customQ-dropdown li a {
+  display: block !important; padding: 5px 34px 5px 10px !important; border-radius: 7px !important;
+  color: var(--ap-text-2) !important; background: none !important; font-size: 12.5px !important; font-weight: 500 !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: none !important; margin: 0 !important;
 }
+#ap-sidebar #customQ_nav .customQ-dropdown li a:hover { background: var(--ap-fill) !important; color: var(--ap-text) !important; }
+#ap-sidebar #customQ_nav .customQ-dropdown li a.active { background: var(--ap-blue) !important; color: #fff !important; font-weight: 600 !important; }
+#ap-sidebar #customQ_nav .customQ-dropdown li .queue-count {
+  position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+  float: none !important; margin: 0 !important; font-size: 11.5px; color: var(--ap-text-3) !important; pointer-events: none;
+}
+#ap-sidebar #customQ_nav .customQ-dropdown li a.active + .queue-count,
+#ap-sidebar #customQ_nav .customQ-dropdown li:has(a.active) .queue-count { color: #fff !important; }
+html.ap-sb-collapsed #ap-sidebar #customQ_nav ul li.item div.customQ-dropdown { display: none !important; }
+.ap-sb-scroll { overflow-y: auto; }
 
 /* Primary action on top of the queue list */
 #ap-sidebar #sub_nav > li:has(> a.newTicket) {
@@ -189,6 +210,7 @@ html.ap-sb-collapsed #ap-sidebar #sub_nav > li > a.newTicket::before { font-size
   html.ap-sb-collapsed { --ap-sb-w: 260px; }
   :root { --ap-sb-w: 260px; }
   #container { padding: 0 12px !important; }
+  #header { margin: 0 -12px !important; padding: 0 12px !important; }
   #ap-sidebar { transform: translateX(-100%); box-shadow: var(--ap-shadow-l); }
   html.ap-sb-open #ap-sidebar { transform: none; }
   .ap-sb-scroll { overflow-y: auto; }
@@ -204,17 +226,4 @@ html.ap-sb-collapsed #ap-sidebar #sub_nav > li > a.newTicket::before { font-size
     display: block; position: fixed; inset: 0; z-index: 390; background: rgba(0,0,0,.3);
   }
   #ap-sidebar #sub_nav > li > a.newTicket { width: auto !important; padding: 0 12px !important; font-size: 13px !important; }
-  /* flyouts would leave the screen: child queues are listed inline */
-  #ap-sidebar #customQ_nav #sub_nav > li.item > a > i.pull-right,
-  #ap-sidebar #customQ_nav #sub_nav > li.item::after,
-  #ap-sidebar #customQ_nav .customQ-dropdown .add-queue,
-  #ap-sidebar #customQ_nav .customQ-dropdown li.top-level { display: none !important; }
-  #ap-sidebar #customQ_nav ul li.item div.customQ-dropdown {
-    display: block !important; position: static !important;
-    min-width: 0 !important; margin: 0 0 4px 28px !important; padding: 0 !important;
-    border: 0 !important; background: none !important; box-shadow: none !important;
-    -webkit-backdrop-filter: none; backdrop-filter: none;
-  }
-  #ap-sidebar #customQ_nav .customQ-dropdown ul { max-height: none !important; overflow: visible !important; }
-  #ap-sidebar #customQ_nav .customQ-dropdown li a { padding: 6px 8px !important; font-size: 12.5px; }
 }
