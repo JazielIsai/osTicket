@@ -884,3 +884,8 @@ table.list tbody td[style*="background"] > div {
   .user-stat-wide { grid-column: 1 / -1; }
   #content > .avatar.pull-left + table.ticket_info { width: 100% !important; }
 }
+
+/* Brand wordmark (replaces the osTicket logo) */
+#loginBody #logo a { text-decoration: none; }
+#loginBody .ap-wordmark { display: inline-flex; align-items: center; gap: 10px; font-size: 26px; font-weight: 700; letter-spacing: -.02em; color: var(--ap-text); }
+#loginBody .ap-wordmark-mark { color: var(--ap-blue); flex: none; }
