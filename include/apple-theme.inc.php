@@ -27,8 +27,19 @@ default:
     $theme_files[] = 'css/portal.css';
 }
 
+$theme_files[] = 'css/dark.css';
+
+// Apply the saved or system appearance before first paint.
+echo "    <script>(function(){var t;try{t=localStorage.getItem('ap-theme')}catch(e){}"
+    ."if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';"
+    ."document.documentElement.setAttribute('data-theme',t||'light')})();</script>\n";
+
 foreach ($theme_files as $f) {
     $mtime = @filemtime(ROOT_DIR . 'assets/apple/' . $f);
     printf('    <link rel="stylesheet" type="text/css" href="%sassets/apple/%s?v=%s">' . "\n",
         ROOT_PATH, $f, $mtime ?: GIT_VERSION);
 }
+
+$mtime = @filemtime(ROOT_DIR . 'assets/apple/js/theme.js');
+printf('    <script defer src="%sassets/apple/js/theme.js?v=%s"></script>' . "\n",
+    ROOT_PATH, $mtime ?: GIT_VERSION);
