@@ -53,8 +53,9 @@ if (osTicket::is_ie())
     <link type="text/css" rel="stylesheet" href="<?php echo ROOT_PATH ?>scp/css/translatable.css"/>
 <?php $theme_surface = 'staff'; include INCLUDE_DIR . 'apple-theme.inc.php'; ?>
     <!-- Favicons -->
-    <link rel="icon" type="image/png" href="<?php echo ROOT_PATH ?>images/oscar-favicon-32x32.png" sizes="32x32" />
-    <link rel="icon" type="image/png" href="<?php echo ROOT_PATH ?>images/oscar-favicon-16x16.png" sizes="16x16" />
+    <link rel="icon" type="image/svg+xml" href="<?php echo ROOT_PATH ?>assets/apple/images/favicon.svg" />
+    <link rel="icon" type="image/png" href="<?php echo ROOT_PATH ?>assets/apple/images/favicon.png" sizes="64x64" />
+    <link rel="apple-touch-icon" href="<?php echo ROOT_PATH ?>assets/apple/images/favicon.png" />
 
     <?php
     if($ost && ($headers=$ost->getExtraHeaders())) {
