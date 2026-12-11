@@ -136,6 +136,120 @@
     <?php } ?>
 </section>
 
+<section class="dashboard-charts">
+    <div class="dashboard-card dashboard-donut-card">
+        <h3><?php echo __('Distribución de la primera respuesta'); ?></h3>
+        <?php
+        $donutParts = array(
+            '1h' => array(__('Menos de 1 hora'), 'var(--ap-green)'),
+            '8h' => array(__('1 a 8 horas'), 'var(--ap-blue)'),
+            '24h' => array(__('8 a 24 horas'), 'var(--ap-orange)'),
+            'more' => array(__('Más de 24 horas'), 'var(--ap-red)'),
+            'none' => array(__('Sin respuesta aún'), '#d1d1d6'),
+        );
+        $donutTotal = array_sum($responseDistribution);
+        ?>
+        <div class="dashboard-donut">
+            <svg viewBox="0 0 42 42" role="img" aria-label="<?php echo __('Distribución de la primera respuesta'); ?>">
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="var(--ap-fill)" stroke-width="5"></circle>
+                <?php
+                $offset = 25;
+                if ($donutTotal) foreach ($donutParts as $key => $part) {
+                    $pct = 100 * $responseDistribution[$key] / $donutTotal;
+                    if (!$pct) continue; ?>
+                <circle cx="21" cy="21" r="15.915" fill="none" stroke="<?php echo $part[1]; ?>" stroke-width="5"
+                    stroke-dasharray="<?php echo round($pct, 2).' '.round(100 - $pct, 2); ?>"
+                    stroke-dashoffset="<?php echo round($offset, 2); ?>"><title><?php
+                    echo Format::htmlchars($part[0]).': '.$responseDistribution[$key]; ?></title></circle>
+                <?php $offset -= $pct; } ?>
+            </svg>
+            <div class="dashboard-donut-center"><strong><?php echo $donutTotal; ?></strong><span><?php echo __('tickets'); ?></span></div>
+        </div>
+        <ul class="dashboard-legend">
+        <?php foreach ($donutParts as $key => $part) { ?>
+            <li><i style="background:<?php echo $part[1]; ?>"></i><span><?php echo Format::htmlchars($part[0]); ?></span>
+                <strong><?php echo $donutTotal ? round(100 * $responseDistribution[$key] / $donutTotal, 1) : 0; ?>%</strong></li>
+        <?php } ?>
+        </ul>
+    </div>
+
+    <div class="dashboard-card dashboard-agents-card">
+        <h3><?php echo __('Rendimiento por agente'); ?></h3>
+        <?php if (!$agentPerformance) { ?>
+            <p class="dashboard-muted"><?php echo __('Ningún agente ha cerrado tickets en el período seleccionado.'); ?></p>
+        <?php } else { ?>
+        <ul class="dashboard-agents">
+        <?php foreach ($agentPerformance as $agent) {
+            $initials = '';
+            foreach (preg_split('/\s+/', $agent['name']) as $w)
+                if ($w !== '' && mb_strlen($initials) < 2) $initials .= mb_strtoupper(mb_substr($w, 0, 1)); ?>
+            <li>
+                <span class="dashboard-avatar"><?php echo Format::htmlchars($initials); ?>
+                    <i class="<?php echo $agent['available'] ? 'on' : 'off'; ?>"></i></span>
+                <div><strong><?php echo Format::htmlchars($agent['name']); ?></strong>
+                    <small><?php echo sprintf(__('%d resueltos'), $agent['resolved']);
+                    if ($agent['hours'] !== null) echo ' · '.sprintf(__('%s h promedio'), number_format($agent['hours'], 1)); ?></small></div>
+                <span class="dashboard-badge neutral"><?php echo sprintf(__('%d abiertos'), $agent['open']); ?></span>
+            </li>
+        <?php } ?>
+        </ul>
+        <?php } ?>
+    </div>
+
+    <div class="dashboard-card dashboard-volume-card">
+        <div class="dashboard-card-head">
+            <h3><?php echo __('Volumen de tickets'); ?></h3>
+            <ul class="dashboard-legend inline">
+                <li><i style="background:var(--ap-blue)"></i><?php echo __('Creados'); ?></li>
+                <li><i style="background:var(--ap-green)"></i><?php echo __('Cerrados'); ?></li>
+            </ul>
+        </div>
+        <?php
+        $monthNames = array('', __('Ene'), __('Feb'), __('Mar'), __('Abr'), __('May'), __('Jun'),
+            __('Jul'), __('Ago'), __('Sep'), __('Oct'), __('Nov'), __('Dic'));
+        $volMax = 1;
+        foreach ($monthlyVolume as $m) $volMax = max($volMax, $m['created'], $m['closed']);
+        ?>
+        <div class="dashboard-columns" role="img" aria-label="<?php echo __('Tickets creados y cerrados por mes'); ?>">
+        <?php foreach ($monthlyVolume as $m) { ?>
+            <div class="dashboard-column" title="<?php echo $monthNames[$m['label']].': '.sprintf(__('%d creados, %d cerrados'), $m['created'], $m['closed']); ?>">
+                <div class="dashboard-column-bars">
+                    <span class="created" style="height:<?php echo round(100 * $m['created'] / $volMax); ?>%"></span>
+                    <span class="closed" style="height:<?php echo round(100 * $m['closed'] / $volMax); ?>%"></span>
+                </div>
+                <small><?php echo $monthNames[$m['label']]; ?></small>
+            </div>
+        <?php } ?>
+        </div>
+    </div>
+
+    <div class="dashboard-card dashboard-channels-card">
+        <h3><?php echo __('Tickets por canal'); ?></h3>
+        <?php
+        $channelInfo = array(
+            'Email' => array(__('Correo'), 'icon-envelope'),
+            'Web' => array(__('Portal de clientes'), 'icon-globe'),
+            'Phone' => array(__('Teléfono'), 'icon-phone'),
+            'API' => array(__('API'), 'icon-cogs'),
+            'Other' => array(__('Otro'), 'icon-comments'),
+        );
+        $channelMax = $channels ? max($channels) : 1;
+        if (!$channels) { ?>
+            <p class="dashboard-muted"><?php echo __('No hay tickets nuevos en el período seleccionado.'); ?></p>
+        <?php } else { ?>
+        <ul class="dashboard-bars">
+        <?php foreach ($channels as $source => $total) {
+            $info = $channelInfo[$source] ?? array($source, 'icon-comments'); ?>
+            <li>
+                <div class="dashboard-bar-label"><span><i class="<?php echo $info[1]; ?>"></i> <?php echo Format::htmlchars($info[0]); ?></span><strong><?php echo $total; ?></strong></div>
+                <div class="dashboard-bar"><span style="width:<?php echo round(100 * $total / $channelMax); ?>%"></span></div>
+            </li>
+        <?php } ?>
+        </ul>
+        <?php } ?>
+    </div>
+</section>
+
 <div class="dashboard-section-title"><div><h2><?php echo __('Actividad de tickets'); ?>&nbsp;<i class="help-tip icon-question-sign" href="#ticket_activity"></i></h2></div></div>
 <?php if (count($plots['times']) > 1) { ?>
 <div class="dashboard-card dashboard-chart">

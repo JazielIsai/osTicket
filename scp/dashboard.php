@@ -65,6 +65,10 @@ $responseBacklog = $metrics->getResponseBacklog();
 $periodComparison = $metrics->getPeriodComparison($report->getDateRange());
 $departmentWorkload = $metrics->getWorkload('department');
 $agentWorkload = $metrics->getWorkload('staff');
+$responseDistribution = $metrics->getResponseDistribution($report->getDateRange());
+$monthlyVolume = $metrics->getMonthlyVolume();
+$channels = $metrics->getChannels($report->getDateRange());
+$agentPerformance = $metrics->getAgentPerformance($report->getDateRange());
 
 $nav->setTabActive('dashboard');
 $ost->addExtraHeader('<meta name="tip-namespace" content="dashboard.dashboard" />',

@@ -187,4 +187,90 @@ class DashboardMetrics {
         }
         return $rows;
     }
+
+    /** First response time of tickets created in the range, in buckets. */
+    function getResponseDistribution($range) {
+        list($start, $stop) = $range;
+        $buckets = array('1h' => 0, '8h' => 0, '24h' => 0, 'more' => 0, 'none' => 0);
+        $query = 'SELECT CASE WHEN first_reply IS NULL THEN \'none\' '
+            .'WHEN TIMESTAMPDIFF(MINUTE, created, first_reply) < 60 THEN \'1h\' '
+            .'WHEN TIMESTAMPDIFF(MINUTE, created, first_reply) < 480 THEN \'8h\' '
+            .'WHEN TIMESTAMPDIFF(MINUTE, created, first_reply) < 1440 THEN \'24h\' '
+            .'ELSE \'more\' END AS bucket, COUNT(*) AS total '
+            .'FROM (SELECT t.created, (SELECT MIN(e.created) '
+            .'FROM '.THREAD_TABLE.' th '
+            .'JOIN '.THREAD_ENTRY_TABLE.' e ON e.thread_id=th.id '
+            .'WHERE th.object_type=\'T\' AND th.object_id=t.ticket_id '
+            .'AND e.type=\'R\' AND e.staff_id>0) AS first_reply '
+            .'FROM '.TICKET_TABLE.' t '
+            .'WHERE t.created BETWEEN '.$start.' AND '.$stop
+            .$this->departmentFilter().') responses GROUP BY bucket';
+        if ($res = db_query($query))
+            while ($row = db_fetch_array($res))
+                $buckets[$row['bucket']] = (int) $row['total'];
+        return $buckets;
+    }
+
+    /** Tickets created and closed per month over the last twelve months. */
+    function getMonthlyVolume() {
+        $months = array();
+        $first = new DateTime('first day of this month');
+        $first->modify('-11 months');
+        for ($i = 0, $d = clone $first; $i < 12; $i++, $d->modify('+1 month'))
+            $months[$d->format('Y-m')] = array('created' => 0, 'closed' => 0,
+                'label' => $d->format('n'));
+        $since = db_input($first->format('Y-m-01 00:00:00'));
+        foreach (array('created' => 't.created', 'closed' => 't.closed') as $key => $col) {
+            $query = 'SELECT DATE_FORMAT('.$col.', \'%Y-%m\') AS month, COUNT(*) AS total '
+                .'FROM '.TICKET_TABLE.' t WHERE '.$col.' >= '.$since
+                .$this->departmentFilter().' GROUP BY month';
+            if ($res = db_query($query))
+                while ($row = db_fetch_array($res))
+                    if (isset($months[$row['month']]))
+                        $months[$row['month']][$key] = (int) $row['total'];
+        }
+        return $months;
+    }
+
+    /** Source (channel) of tickets created in the range. */
+    function getChannels($range) {
+        list($start, $stop) = $range;
+        $rows = array();
+        $query = 'SELECT t.source, COUNT(*) AS total FROM '.TICKET_TABLE.' t '
+            .'WHERE t.created BETWEEN '.$start.' AND '.$stop
+            .$this->departmentFilter().' GROUP BY t.source ORDER BY total DESC';
+        if ($res = db_query($query))
+            while ($row = db_fetch_array($res))
+                $rows[$row['source']] = (int) $row['total'];
+        return $rows;
+    }
+
+    /** Tickets each agent closed in the range and their average resolution time. */
+    function getAgentPerformance($range, $limit=6) {
+        list($start, $stop) = $range;
+        $rows = array();
+        $query = 'SELECT a.staff_id, a.firstname, a.lastname, a.isactive, a.onvacation, '
+            .'COUNT(*) AS resolved, '
+            .'AVG(TIMESTAMPDIFF(MINUTE, t.created, t.closed)) AS minutes, '
+            .'(SELECT COUNT(*) FROM '.TICKET_TABLE.' o '
+            .'JOIN '.TICKET_STATUS_TABLE.' os ON os.id=o.status_id '
+            .'WHERE os.state=\'open\' AND o.staff_id=a.staff_id) AS open_now '
+            .'FROM '.TICKET_TABLE.' t '
+            .'JOIN '.STAFF_TABLE.' a ON a.staff_id=t.staff_id '
+            .'WHERE t.closed BETWEEN '.$start.' AND '.$stop
+            .$this->departmentFilter()
+            .' GROUP BY a.staff_id, a.firstname, a.lastname, a.isactive, a.onvacation '
+            .'ORDER BY resolved DESC LIMIT '.(int) $limit;
+        if ($res = db_query($query)) {
+            while ($row = db_fetch_array($res)) {
+                $rows[] = array(
+                    'name' => trim($row['firstname'].' '.$row['lastname']),
+                    'resolved' => (int) $row['resolved'],
+                    'hours' => $row['minutes'] === null ? null : $row['minutes'] / 60,
+                    'open' => (int) $row['open_now'],
+                    'available' => $row['isactive'] && !$row['onvacation']);
+            }
+        }
+        return $rows;
+    }
 }
