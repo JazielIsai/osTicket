@@ -673,3 +673,214 @@ table.ticket_info { border-collapse: separate; padding: 6px 4px; }
   box-shadow: inset 0 0 0 0.5px var(--ap-separator);
   padding: 16px 12px !important;
 }
+
+/* Knowledgebase categories as cards */
+#kb { display: grid; gap: 10px; margin: 12px 0 0 !important; padding: 0 !important; }
+#kb li {
+  margin: 0 !important;
+  padding: 14px 16px 14px 60px !important;
+  border: 0 !important;
+  border-radius: var(--ap-radius) !important;
+  background: var(--ap-surface-2) url(../../../scp/images/kb_large_folder.png) no-repeat 16px 50% !important;
+  background-size: 30px auto !important;
+  box-shadow: inset 0 0 0 0.5px var(--ap-separator-strong);
+  transition: background-color .15s var(--ap-ease);
+}
+#kb li:hover { background-color: var(--ap-fill-2) !important; }
+#kb li h4 { margin: 0 0 2px !important; font-size: 15px; font-weight: 600; }
+#kb li h4 a { color: var(--ap-link) !important; }
+#kb li h4 span { color: var(--ap-text-3) !important; font-weight: 400; font-size: 12px; }
+#kb li > div, #kb li p { color: var(--ap-text-2) !important; font-size: 13px; margin: 0; }
+
+/* Queue dropdowns: no hover gap, whole row clickable, iOS-style rows */
+#customQ_nav ul li.item { position: relative; }
+#customQ_nav ul li.item div.customQ-dropdown { margin-top: 0 !important; padding: 6px !important; min-width: 220px; }
+#customQ_nav ul li.item div.customQ-dropdown::before {   /* hover bridge */
+  content: ""; position: absolute; left: 0; right: 0; top: -10px; height: 10px;
+}
+.customQ-dropdown ul li { position: relative; }
+.customQ-dropdown ul li > a.truncate,
+.customQ-dropdown ul li > a {
+  display: block !important;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 7px 56px 7px 12px !important;
+  border-radius: 8px;
+  color: var(--ap-text) !important;
+  text-decoration: none !important;
+}
+.customQ-dropdown ul li > a:hover, .customQ-dropdown ul li > a.active {
+  background: var(--ap-blue) !important;
+  color: #fff !important;
+}
+.customQ-dropdown ul li > span.newItemQ, .customQ-dropdown ul li > span.queue-count {
+  position: absolute !important; right: 12px; top: 50%; transform: translateY(-50%);
+  float: none !important; margin: 0 !important; pointer-events: none;
+  font-weight: 600; font-variant-numeric: tabular-nums;
+}
+.customQ-dropdown ul li:hover > span.queue-count, .customQ-dropdown ul li:hover > span.queue-count * { color: #fff !important; }
+.customQ-dropdown .add-queue, .customQ-dropdown li.add-queue a {
+  border-top: 0.5px solid var(--ap-separator-strong); margin-top: 4px !important;
+}
+.customQ-dropdown ul, .customQ-dropdown ul li { display: block !important; width: auto !important; float: none !important; }
+.customQ-dropdown ul li > a, .customQ-dropdown ul li > a.truncate { max-width: none !important; box-sizing: border-box; }
+.customQ-dropdown ul li > a, .customQ-dropdown ul li > a.truncate { margin: 0 !important; }
+#customQ_nav ul li.item::after { content: ""; position: absolute; left: 0; right: 0; top: 100%; height: 12px; }
+
+/* =========================================================
+   Navigation redesign: segmented primary bar + tab strip
+   ========================================================= */
+
+/* Primary: segmented control with SF-like icons */
+#nav { margin-top: 18px !important; padding: 3px !important; gap: 2px; }
+#nav li > a {
+  display: inline-flex !important; align-items: center; gap: 8px;
+  padding: 8px 16px !important; font-size: 13px;
+  color: var(--ap-text-2) !important;
+}
+#nav li > a::before {
+  font-family: FontAwesome; font-weight: normal; font-size: 13px; line-height: 1;
+  width: 14px; text-align: center; color: var(--ap-text-3);
+  transition: color .2s var(--ap-ease);
+}
+#nav a[href$="dashboard.php"]::before { content: "\f0e4"; }
+#nav a[href$="users.php"]::before     { content: "\f0c0"; }
+#nav a[href$="tasks.php"]::before     { content: "\f0ae"; }
+#nav a[href$="tickets.php"]::before   { content: "\f145"; }
+#nav a[href$="inbox.php"]::before     { content: "\f01c"; }
+#nav a[href$="kb.php"]::before        { content: "\f02d"; }
+#nav a[href$="settings.php"]::before  { content: "\f013"; }
+#nav a[href$="staff.php"]::before     { content: "\f0c0"; }
+#nav a[href$="emails.php"]::before    { content: "\f0e0"; }
+#nav a[href$="helptopics.php"]::before{ content: "\f0e8"; }
+#nav a[href$="logs.php"]::before      { content: "\f03a"; }
+#nav a[href$="apps.php"]::before      { content: "\f009"; }
+#nav li.inactive:hover > a { color: var(--ap-text) !important; background: var(--ap-fill-2) !important; }
+#nav li.active > a { color: var(--ap-text) !important; }
+#nav li.active > a::before { color: var(--ap-blue); }
+#nav li ul a::before { content: none !important; }
+
+/* Secondary: tab strip with an underline indicator */
+#sub_nav, #customQ_nav {
+  margin-top: 14px !important;
+  border-bottom: 0.5px solid var(--ap-separator-strong) !important;
+}
+#customQ_nav { height: 44px !important; }
+#customQ_nav #sub_nav { height: 44px !important; border-bottom: 0 !important; width: 100%; gap: 2px; }
+#sub_nav { gap: 2px; padding-bottom: 0 !important; }
+#sub_nav > li > a,
+#customQ_nav .jb-overflowmenu-menu-primary li.item > a,
+#customQ_nav #sub_nav > li > a {
+  position: relative;
+  display: inline-flex !important; align-items: center; gap: 7px;
+  height: 44px; box-sizing: border-box;
+  padding: 0 14px !important;
+  border-radius: 0 !important;
+  background-image: none !important;
+  background-color: transparent !important;
+  color: var(--ap-text-2) !important;
+  font-size: 13px; font-weight: 500 !important;
+}
+#sub_nav > li > a:hover,
+#customQ_nav .jb-overflowmenu-menu-primary li.item:hover > a { color: var(--ap-text) !important; background: transparent !important; }
+#sub_nav > li > a::after,
+#customQ_nav #sub_nav > li.item > a::after {
+  content: ""; position: absolute; left: 12px; right: 12px; bottom: -0.5px; height: 2px;
+  border-radius: 2px; background: transparent; transition: background-color .2s var(--ap-ease);
+}
+#sub_nav a.active, #sub_nav li.active > a,
+#customQ_nav #sub_nav > li.item.active > a { color: var(--ap-text) !important; font-weight: 600 !important; }
+#sub_nav a.active::after, #sub_nav li.active > a::after,
+#customQ_nav #sub_nav > li.item.active > a::after { background: var(--ap-blue); }
+
+/* Queue tabs: icon + chevron instead of the legacy image and caret */
+#customQ_nav #sub_nav > li.item > a::before {
+  font-family: FontAwesome; font-weight: normal; content: "\f01c"; color: var(--ap-text-3); font-size: 13px;
+}
+#customQ_nav #sub_nav > li.item.active > a::before { color: var(--ap-blue); }
+#customQ_nav #sub_nav > li.item > a[href="#"]::before { content: "\f002"; }
+#customQ_nav #sub_nav > li.item > a > i.pull-right {
+  order: 2; float: none !important; margin: 0 !important;
+  font-size: 0 !important; width: auto; line-height: 1;
+}
+#customQ_nav #sub_nav > li.item > a > i.pull-right::before {
+  content: "\f107"; font-size: 12px; color: var(--ap-text-3);
+}
+
+/* "Nuevo Ticket" as the primary action, pushed to the right */
+#customQ_nav #sub_nav > li:has(> a.newTicket) { margin-left: auto !important; }
+#customQ_nav #sub_nav > li > a.newTicket, #sub_nav > li > a.newTicket {
+  height: 32px; padding: 0 14px 0 12px !important;
+  border-radius: var(--ap-radius-pill) !important;
+  background: var(--ap-blue) !important; color: #fff !important; font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,.15);
+}
+#customQ_nav #sub_nav > li > a.newTicket::before, #sub_nav > li > a.newTicket::before {
+  font-family: FontAwesome; content: "\f067"; font-size: 11px; color: #fff;
+}
+#customQ_nav #sub_nav > li > a.newTicket::after, #sub_nav > li > a.newTicket::after { content: none !important; }
+#customQ_nav #sub_nav > li > a.newTicket:hover { filter: brightness(1.08); }
+
+/* Stray overflow handle line on the right */
+#customQ_nav .jb-overflowmenu-menu-secondary-handle { border: 0 !important; background: transparent !important; }
+
+/* Dropdowns hang from the tab strip */
+#customQ_nav ul li.item div.customQ-dropdown { top: 100% !important; margin-top: 4px !important; }
+
+@media (max-width: 900px) {
+  #nav li > a { padding: 7px 12px !important; }
+  #nav li > a::before { display: none; }
+  #customQ_nav #sub_nav { overflow-x: auto; scrollbar-width: none; }
+  #customQ_nav #sub_nav > li:has(> a.newTicket) { margin-left: 8px !important; }
+}
+/* keep the overflow plugin's width math intact */
+#customQ_nav #sub_nav { width: auto !important; }
+#customQ_nav #sub_nav > li:has(> a.newTicket) { margin-left: 0 !important; position: absolute; right: 0; top: 6px; }
+#customQ_nav #sub_nav > li > a.newTicket { height: 32px !important; }
+@media (max-width: 900px) {
+  #customQ_nav #sub_nav > li:has(> a.newTicket) { right: 40px; }
+  #customQ_nav #sub_nav > li > a.newTicket { width: 32px; padding: 0 !important; justify-content: center; font-size: 0 !important; }
+  #customQ_nav #sub_nav > li > a.newTicket::before { font-size: 13px; }
+  #customQ_nav .jb-overflowmenu-menu-secondary-handle {
+    top: 6px !important; width: 32px !important; height: 32px !important; border-radius: 50% !important;
+    background: var(--ap-fill) !important; display: flex !important; align-items: center; justify-content: center;
+  }
+}
+@media (max-width: 900px) {
+  #customQ_nav .jb-overflowmenu-container { background: transparent !important; box-shadow: none !important; border: 0 !important; }
+  #customQ_nav, #customQ_nav #sub_nav { overflow: visible !important; }
+  #customQ_nav #sub_nav > li:has(> a.newTicket) { right: 44px; }
+}
+
+/* Priority cells: the inline colour becomes a compact pill */
+table.list tbody td[style*="background"] { background: transparent !important; box-shadow: none !important; }
+table.list tbody td[style*="background"] > div {
+  display: inline-block; padding: 2px 10px; border-radius: 999px;
+  font-size: 12px; font-weight: 600; line-height: 18px; color: #1d1d1f;
+  box-shadow: inset 0 0 0 0.5px rgba(0,0,0,.12);
+}
+
+/* ---------- User profile (users.php?id=) ---------- */
+.user-stats {
+  display: grid; grid-template-columns: repeat(4, minmax(90px, 1fr)) minmax(160px, 1.4fr);
+  gap: 10px; margin: 16px 0 20px;
+}
+.user-stat {
+  display: flex; flex-direction: column; gap: 2px; padding: 12px 16px;
+  border-radius: var(--ap-radius); background: var(--ap-surface-2);
+  box-shadow: inset 0 0 0 0.5px var(--ap-separator);
+}
+.user-stat-value { font-size: 24px; font-weight: 700; letter-spacing: -0.01em; color: var(--ap-text); font-variant-numeric: tabular-nums; }
+.user-stat-value.is-open { color: var(--ap-blue); }
+.user-stat-value.is-overdue { color: var(--ap-red); }
+.user-stat-value.is-closed { color: var(--ap-green); }
+.user-stat-value.is-date { font-size: 17px; line-height: 29px; }
+.user-stat-label { font-size: 12px; color: var(--ap-text-2); }
+#content > .avatar.pull-left { margin: 14px 20px 0 0 !important; width: 72px !important; }
+#content > .avatar.pull-left img { width: 72px; height: 72px; border-radius: 50%; box-shadow: 0 0 0 3px var(--ap-surface), 0 0 0 4px var(--ap-separator-strong); }
+#content > .avatar.pull-left + table.ticket_info { width: calc(100% - 92px) !important; margin-top: 10px; }
+@media (max-width: 900px) {
+  .user-stats { grid-template-columns: repeat(2, 1fr); }
+  .user-stat-wide { grid-column: 1 / -1; }
+  #content > .avatar.pull-left + table.ticket_info { width: 100% !important; }
+}

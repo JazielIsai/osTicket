@@ -4,6 +4,7 @@
  * Development only. Run inside the app container:
  *   php docker/seed-demo-tickets.php            (preview)
  *   php docker/seed-demo-tickets.php --apply    (create 60 tickets)
+ *   php docker/seed-demo-tickets.php --apply --count=2000
  */
 if (PHP_SAPI !== 'cli') {
     http_response_code(403);
@@ -15,7 +16,10 @@ require_once INCLUDE_DIR.'class.ticket.php';
 
 $apply = in_array('--apply', $argv, true);
 $count = 60;
-mt_srand(42);
+foreach ($argv as $arg)
+    if (preg_match('/^--count=(\d+)$/', $arg, $m))
+        $count = max(1, min(20000, (int) $m[1]));
+mt_srand(in_array('--apply', $argv, true) ? (int) (microtime(true) * 1000) : 42);
 
 $people = array('Ana López', 'Carlos Ruiz', 'María Pérez', 'Jorge Díaz', 'Lucía Torres',
     'Pedro Gómez', 'Sofía Herrera', 'Diego Morales', 'Valeria Castro', 'Andrés Rojas');

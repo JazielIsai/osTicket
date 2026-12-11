@@ -20,19 +20,43 @@ require_once INCLUDE_DIR . 'class.page.php';
 $section = 'home';
 require(CLIENTINC_DIR.'header.inc.php');
 ?>
-<div id="landing_page">
-<?php include CLIENTINC_DIR.'templates/sidebar.tmpl.php'; ?>
-<div class="main-content">
-<?php
-if ($cfg && $cfg->isKnowledgebaseEnabled()) { ?>
-<div class="search-form">
-    <form method="get" action="kb/faq.php">
-    <input type="hidden" name="a" value="search"/>
-    <input type="text" name="q" class="search" placeholder="<?php echo __('Search our knowledge base'); ?>"/>
-    <button type="submit" class="green button"><?php echo __('Search'); ?></button>
+<section class="portal-hero">
+    <h1 class="portal-hero-title"><?php echo __('¿Cómo podemos ayudarte?'); ?></h1>
+    <p class="portal-hero-sub"><?php echo __('Busca una respuesta, abre una solicitud o revisa el estado de las que ya enviaste.'); ?></p>
+<?php if ($cfg && $cfg->isKnowledgebaseEnabled()) { ?>
+    <form method="get" action="kb/faq.php" class="portal-hero-search" role="search">
+        <input type="hidden" name="a" value="search"/>
+        <i class="icon-search" aria-hidden="true"></i>
+        <input type="search" name="q" aria-label="<?php echo __('Search our knowledge base'); ?>"
+            placeholder="<?php echo __('Search our knowledge base'); ?>"/>
+        <button type="submit"><?php echo __('Search'); ?></button>
     </form>
-</div>
 <?php } ?>
+    <div class="portal-actions">
+<?php if ($cfg->getClientRegistrationMode() != 'disabled' || !$cfg->isClientLoginRequired()) { ?>
+        <a class="portal-action" href="open.php">
+            <span class="portal-action-icon is-blue"><i class="icon-plus"></i></span>
+            <span class="portal-action-text"><strong><?php echo __('Open a New Ticket'); ?></strong>
+            <small><?php echo __('Cuéntanos qué pasa y te respondemos por correo.'); ?></small></span>
+        </a>
+<?php } ?>
+        <a class="portal-action" href="<?php echo $thisclient ? 'tickets.php' : 'view.php'; ?>">
+            <span class="portal-action-icon is-green"><i class="icon-ticket"></i></span>
+            <span class="portal-action-text"><strong><?php echo $thisclient ? __('Mis solicitudes') : __('Check Ticket Status'); ?></strong>
+            <small><?php echo __('Consulta avances y respuestas en línea.'); ?></small></span>
+        </a>
+<?php if ($cfg && $cfg->isKnowledgebaseEnabled()) { ?>
+        <a class="portal-action" href="kb/index.php">
+            <span class="portal-action-icon is-orange"><i class="icon-book"></i></span>
+            <span class="portal-action-text"><strong><?php echo __('Knowledgebase'); ?></strong>
+            <small><?php echo __('Guías y respuestas a preguntas frecuentes.'); ?></small></span>
+        </a>
+<?php } ?>
+    </div>
+</section>
+<div id="landing_page">
+<?php $BUTTONS = false; include CLIENTINC_DIR.'templates/sidebar.tmpl.php'; ?>
+<div class="main-content">
 <div class="thread-body">
 <?php
     if($cfg && ($page = $cfg->getLandingPage()))

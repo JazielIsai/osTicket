@@ -19,6 +19,8 @@ services:
       - "8080:80"
     volumes:
       - ./:/var/www/html
+      - ./docker/php.ini:/usr/local/etc/php/conf.d/osticket.ini:ro
+      - ./docker/apache-osticket.conf:/etc/apache2/conf-enabled/zz-osticket.conf:ro
     environment:
       <<: *osticket-env
       OSTICKET_AUTO_INSTALL: "1"
