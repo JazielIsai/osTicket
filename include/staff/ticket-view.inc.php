@@ -297,11 +297,25 @@ if($ticket->isOverdue())
                 echo TicketStatus::status_options();
                 ?>
            </div>
-        <div class="flush-left">
-             <h2><a href="tickets.php?id=<?php echo $ticket->getId(); ?>"
+        <div class="flush-left ap-tk-head">
+             <h2 class="ap-tk-num"><a href="tickets.php?id=<?php echo $ticket->getId(); ?>"
              title="<?php echo __('Reload'); ?>"><i class="icon-refresh"></i>
              <?php echo sprintf(__('Ticket #%s'), $ticket->getNumber()); ?></a>
             </h2>
+<?php
+            $apState = $ticket->getStatus() ? $ticket->getStatus()->getState() : '';
+            $apPrio = $ticket->getPriority();
+            $apPrioUrgency = (is_object($apPrio) && method_exists($apPrio, 'getUrgency')) ? (int) $apPrio->getUrgency() : 0; ?>
+            <div class="ap-tk-meta">
+                <span class="ap-tk-pill is-<?php echo Format::htmlchars($apState ?: 'open'); ?>"><?php echo Format::htmlchars((string) $ticket->getStatus()); ?></span>
+<?php if ($apPrio) { ?>
+                <span class="ap-tk-pill is-prio-<?php echo $apPrioUrgency; ?>"><i class="icon-flag"></i> <?php echo Format::htmlchars((string) $apPrio); ?></span>
+<?php } ?>
+<?php if ($ticket->isOverdue()) { ?>
+                <span class="ap-tk-pill is-overdue"><i class="icon-time"></i> <?php echo __('Vencido'); ?></span>
+<?php } ?>
+                <span class="ap-tk-meta-text"><?php echo sprintf(__('Abierto %s'), Format::relativeTime(Misc::db2gmtime($ticket->getCreateDate()))); ?></span>
+            </div>
         </div>
     </div>
   </div>
@@ -313,6 +327,7 @@ if($ticket->isOverdue())
             : Format::htmlchars($ticket->getSubject()); ?>
     </h3>
 </div>
+<aside class="ap-tk-side" aria-label="<?php echo __('Ticket details'); ?>">
 <table class="ticket_info" cellspacing="0" cellpadding="0" width="940" border="0">
     <tr>
         <td width="50%">
@@ -730,6 +745,7 @@ foreach (DynamicFormEntry::forTicket($ticket->getId()) as $form) {
     </tbody>
     </table>
 <?php } ?>
+</aside>
 <div class="clear"></div>
 
 <?php

@@ -1,59 +1,44 @@
-<div class="row">
-<div class="span8">
-    <h1><?php echo __('Frequently Asked Questions');?></h1>
-    <div><strong><?php echo __('Search Results'); ?></strong></div>
 <?php
-    if ($faqs->exists(true)) {
-        echo '<div id="faq">'.sprintf(__('%d FAQs matched your search criteria.'),
-            $faqs->count())
-            .'<ol>';
-        foreach ($faqs as $F) {
-            echo sprintf(
-                '<li><a href="faq.php?id=%d" class="previewfaq">%s</a></li>',
-                $F->getId(), $F->getLocalQuestion(), $F->getVisibilityDescription());
-        }
-        echo '</ol></div>';
-    } else {
-        echo '<strong class="faded">'.__('The search did not match any FAQs.').'</strong>';
-    }
-?>
-</div>
+if (!defined('OSTCLIENTINC')) die('Access Denied');
+require_once CLIENTINC_DIR . 'kb-helpers.inc.php';
 
-<div class="span4">
-    <div class="sidebar">
-    <div class="searchbar">
-        <form method="get" action="faq.php">
-        <input type="hidden" name="a" value="search"/>
-        <input type="text" name="q" class="search" placeholder="<?php
-            echo __('Search our knowledge base'); ?>"/>
-        <input type="submit" style="display:none" value="search"/>
-        </form>
-    </div>
-    <div class="content">
-        <section>
-            <div class="header"><?php echo __('Help Topics'); ?></div>
-<?php
-foreach (Topic::objects()
-    ->annotate(array('faqs_count'=>SqlAggregate::COUNT('faqs')))
-    ->filter(array('faqs_count__gt'=>0))
-    as $t) { ?>
-        <div><a href="?topicId=<?php echo urlencode($t->getId()); ?>"
-            ><?php echo $t->getFullName(); ?></a></div>
+$q = trim((string) $_REQUEST['q']);
+$count = $faqs->count();
+if ($q !== '')
+    $title = sprintf(__('Resultados para “%s”'), $q);
+elseif ($_REQUEST['topicId'] && ($T = Topic::lookup((int) $_REQUEST['topicId'])))
+    $title = $T->getFullName();
+else
+    $title = __('Resultados');
+
+ap_kb_head($title,
+    $count ? sprintf(_N('Encontramos %d artículo.', 'Encontramos %d artículos.', $count), $count) : '',
+    array(__('Búsqueda') => ''), $q);
+?>
+<div class="kb-page">
+<?php if ($count) { ?>
+    <ul class="kb-rows kb-results">
+<?php foreach ($faqs as $F) {
+        $cat = $F->getCategory(); ?>
+        <li><a href="faq.php?id=<?php echo $F->getId(); ?>">
+            <span>
+                <small><?php echo Format::htmlchars($cat ? $cat->getLocalName() : ''); ?></small>
+                <?php echo Format::htmlchars($F->getLocalQuestion() ?: $F->getQuestion()); ?>
+<?php if ($t = trim(strip_tags($F->getTeaser()))) { ?>
+                <em><?php echo Format::htmlchars($t); ?></em>
 <?php } ?>
-        </section>
-        <section>
-            <div class="header"><?php echo __('Categories'); ?></div>
-<?php
-foreach (Category::objects()
-    ->exclude(Q::any(array('ispublic'=>Category::VISIBILITY_PRIVATE)))
-    ->annotate(array('faqs_count'=>SqlAggregate::COUNT('faqs')))
-    ->filter(array('faqs_count__gt'=>0))
-    as $C) { ?>
-        <div><a href="?cid=<?php echo urlencode($C->getId()); ?>"
-            ><?php echo $C->getLocalName(); ?></a></div>
+            </span>
+            <i class="icon-angle-right" aria-hidden="true"></i>
+        </a></li>
 <?php } ?>
-        </section>
+    </ul>
+<?php } else { ?>
+    <div class="kb-noresults">
+        <span class="as-tile-icon is-orange"><i class="icon-search"></i></span>
+        <strong><?php echo __('No encontramos artículos con esa búsqueda.'); ?></strong>
+        <small><?php echo __('Prueba con otras palabras o con algo más corto, por ejemplo “contraseña” o “factura”.'); ?></small>
+        <a href="index.php"><?php echo __('Ver todos los temas'); ?></a>
     </div>
-    </div>
-</div>
+<?php } ?>
+    <?php ap_kb_contact(); ?>
 </div>
