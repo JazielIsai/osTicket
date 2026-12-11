@@ -1198,3 +1198,12 @@ html[data-theme="dark"] .ap-open-box { box-shadow: inset 0 0 0 0.5px var(--ap-se
   .ap-open-cancel { text-align: center; }
   .ap-step-hint, .ap-who { margin-left: 0 !important; }
 }
+
+/* Ticket status (view.php) — reuses the sign-in layout */
+#content:has(.ap-auth) > #msg_notice { display: none !important; }
+.ap-auth-mark.is-green { background: color-mix(in srgb, var(--ap-green) 16%, transparent); color: var(--ap-green); }
+.ap-auth-mark.is-ok { background: color-mix(in srgb, var(--ap-blue) 14%, transparent); color: var(--ap-blue); }
+.ap-field-hint { display: flex; gap: 6px; font-size: 12.5px; line-height: 1.4; color: var(--ap-text-3); }
+.ap-field-hint i { margin-top: 2px; }
+.ap-auth-tips { margin: 0; padding: 14px 16px 14px 34px; border-radius: 12px; background: var(--ap-bg); font-size: 14px; color: var(--ap-text-2); display: flex; flex-direction: column; gap: 6px; }
+.ap-auth-btnlink { display: grid; place-items: center; text-decoration: none !important; color: #fff !important; }
