@@ -119,7 +119,18 @@ if (osTicket::is_ie())
 <?php   if ($nav && ($navs = $nav->getNavLinks()) && is_array($navs)) { ?>
             <nav class="ap-nav" aria-label="<?php echo __('Support Center'); ?>">
             <ul id="nav">
-<?php       foreach ($navs as $name => $item) {
+<?php       // Plain-language labels for end users; "new" becomes a button on the right.
+            $apLabels = array(
+                'home'    => __('Inicio'),
+                'kb'      => __('Guías y respuestas'),
+                'status'  => __('Seguir mi solicitud'),
+                'tickets' => __('Mis solicitudes'),
+            );
+            $apContact = isset($navs['new']) ? $navs['new'] : null;
+            unset($navs['new']);
+            foreach ($navs as $name => $item) {
+                if (isset($apLabels[$name]) && ($name != 'tickets' || strpos($item['href'], 'tickets.php') === 0))
+                    $item['desc'] = $apLabels[$name];
                 echo sprintf('<li><a class="%s %s" href="%s"%s>%s</a></li>%s',
                     $item['active'] ? 'active' : '', $name,
                     (ROOT_PATH.$item['href']),
@@ -130,6 +141,9 @@ if (osTicket::is_ie())
             </nav>
 <?php   } ?>
             <div class="ap-account">
+<?php   if (!empty($apContact)) { ?>
+                <a class="ap-contact-btn<?php if ($apContact['active']) echo ' active'; ?>" href="<?php echo ROOT_PATH.$apContact['href']; ?>"><?php echo __('Contactar a soporte'); ?></a>
+<?php   } ?>
              <?php
                 if ($thisclient && is_object($thisclient) && $thisclient->isValid()
                     && !$thisclient->isGuest()) { ?>
@@ -138,9 +152,6 @@ if (osTicket::is_ie())
                 <a class="ap-pill" href="<?php echo $signout_url; ?>"><?php echo __('Sign Out'); ?></a>
             <?php
             } elseif($nav) {
-                if ($cfg->getClientRegistrationMode() == 'public') { ?>
-                    <span class="ap-account-name"><?php echo __('Guest User'); ?></span><?php
-                }
                 if ($thisclient && $thisclient->isValid() && $thisclient->isGuest()) { ?>
                     <a class="ap-pill" href="<?php echo $signout_url; ?>"><?php echo __('Sign Out'); ?></a><?php
                 }
