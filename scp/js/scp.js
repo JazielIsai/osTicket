@@ -555,6 +555,8 @@ var scp_prep = function() {
     });
     // Ensure the "new ticket" link is never in the drop-down menu
     $('#new-ticket').parent('li').addClass('primary-only');
+    // The sidebar lists every queue, so no overflow menu there
+    if (!$('#customQ_nav').closest('#ap-sidebar').length)
     $('#customQ_nav').overflowmenu({
       guessHeight: false,
       // items: 'li.top-queue',

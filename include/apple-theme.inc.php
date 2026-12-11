@@ -19,6 +19,7 @@ switch ($theme_surface ?? 'client') {
 case 'staff':
     $theme_files[] = 'css/scp.css';
     $theme_files[] = 'css/icons.css';
+    $theme_files[] = 'css/sidebar.css';
     break;
 case 'staff-login':
     $theme_files[] = 'css/scp.css';
@@ -32,7 +33,8 @@ $theme_files[] = 'css/dark.css';
 // Apply the saved or system appearance before first paint.
 echo "    <script>(function(){var t;try{t=localStorage.getItem('ap-theme')}catch(e){}"
     ."if(!t&&window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches)t='dark';"
-    ."document.documentElement.setAttribute('data-theme',t||'light')})();</script>\n";
+    ."document.documentElement.setAttribute('data-theme',t||'light');"
+    ."try{if(localStorage.getItem('ap-sidebar')==='collapsed')document.documentElement.classList.add('ap-sb-collapsed')}catch(e){}})();</script>\n";
 
 foreach ($theme_files as $f) {
     $mtime = @filemtime(ROOT_DIR . 'assets/apple/' . $f);
@@ -43,3 +45,9 @@ foreach ($theme_files as $f) {
 $mtime = @filemtime(ROOT_DIR . 'assets/apple/js/theme.js');
 printf('    <script defer src="%sassets/apple/js/theme.js?v=%s"></script>' . "\n",
     ROOT_PATH, $mtime ?: GIT_VERSION);
+
+if (($theme_surface ?? 'client') === 'staff') {
+    $mtime = @filemtime(ROOT_DIR . 'assets/apple/js/sidebar.js');
+    printf('    <script defer src="%sassets/apple/js/sidebar.js?v=%s"></script>' . "\n",
+        ROOT_PATH, $mtime ?: GIT_VERSION);
+}

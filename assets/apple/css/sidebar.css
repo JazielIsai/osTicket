@@ -1,0 +1,220 @@
+/*
+ * osTicket — Apple-inspired sidebar for the agent panel.
+ * Turns #nav and the section's sub navigation (wrapped in #ap-sidebar by
+ * include/staff/header.inc.php) into a macOS-style source list.
+ * Loaded after scp.css, so it overrides the top-bar navigation rules.
+ */
+
+:root { --ap-sb-w: 236px; --ap-sb-w-mini: 64px; }
+html.ap-sb-collapsed { --ap-sb-w: var(--ap-sb-w-mini); }
+
+/* ---------- Frame ---------- */
+
+#container {
+  max-width: none !important;
+  margin: 0 0 32px !important;
+  padding: 0 28px 0 calc(var(--ap-sb-w) + 28px) !important;
+  transition: padding-left .25s var(--ap-ease);
+}
+#header #logo { display: none !important; }
+#header { flex-direction: row !important; }
+#header p#info { margin-left: auto !important; }
+
+#ap-sidebar {
+  position: fixed; z-index: 400; top: 0; bottom: 0; left: 0;
+  width: var(--ap-sb-w);
+  display: flex; flex-direction: column;
+  box-sizing: border-box;
+  border-right: 0.5px solid var(--ap-separator-strong);
+  background: var(--ap-glass);
+  -webkit-backdrop-filter: saturate(180%) blur(24px);
+  backdrop-filter: saturate(180%) blur(24px);
+  transition: width .25s var(--ap-ease), transform .25s var(--ap-ease);
+}
+.ap-sb-top {
+  height: 52px; flex: none;
+  display: flex; align-items: center; gap: 8px;
+  padding: 0 10px 0 18px;
+}
+.ap-sb-brand {
+  flex: 1; min-width: 0;
+  overflow: hidden; white-space: nowrap; text-overflow: ellipsis;
+  font-size: 15px; font-weight: 700; letter-spacing: -0.01em;
+  color: var(--ap-text) !important; text-decoration: none !important;
+}
+.ap-sb-collapse, .ap-sb-open {
+  flex: none; width: 30px; height: 30px; padding: 0 !important;
+  display: inline-flex; align-items: center; justify-content: center;
+  border: 0 !important; border-radius: 8px !important;
+  background: transparent !important; box-shadow: none !important;
+  color: var(--ap-text-2) !important; font-size: 15px; cursor: pointer;
+}
+.ap-sb-collapse:hover, .ap-sb-open:hover { background: var(--ap-fill) !important; color: var(--ap-text) !important; }
+.ap-sb-collapse i { transition: transform .25s var(--ap-ease); }
+html.ap-sb-collapsed .ap-sb-collapse i { transform: rotate(180deg); }
+.ap-sb-open { display: none; }
+.ap-sb-scrim { display: none; }
+
+.ap-sb-scroll { flex: 1; padding: 4px 10px 20px; }
+
+/* ---------- Sections (#nav) ---------- */
+
+#ap-sidebar #nav {
+  display: block !important;
+  height: auto !important; width: auto !important;
+  margin: 0 !important; padding: 0 !important;
+  border: 0 !important; border-radius: 0 !important;
+  background: none !important; box-shadow: none !important;
+}
+#ap-sidebar #nav > li {
+  display: block !important; float: none !important;
+  width: auto !important; height: auto !important;
+  margin: 0 0 1px !important; padding: 0 !important;
+  border: 0 !important; background: none !important;
+}
+#ap-sidebar #nav > li > a {
+  display: flex !important; align-items: center; gap: 10px;
+  height: 34px !important; box-sizing: border-box;
+  margin: 0 !important; padding: 0 10px !important;
+  border-radius: 8px !important;
+  background: none !important; box-shadow: none !important;
+  color: var(--ap-text) !important;
+  font-size: 13.5px !important; font-weight: 500 !important;
+  white-space: nowrap; overflow: hidden;
+}
+#ap-sidebar #nav > li > a::before {
+  display: inline-block !important; flex: none;
+  width: 18px; font-size: 15px; color: var(--ap-blue);
+}
+#ap-sidebar #nav > li.inactive:hover > a { background: var(--ap-fill) !important; }
+#ap-sidebar #nav > li.active > a {
+  background: var(--ap-blue) !important; color: #fff !important; font-weight: 600 !important;
+}
+#ap-sidebar #nav > li.active > a::before { color: #fff; }
+/* the hover menus are redundant: the active section lists its pages below */
+#ap-sidebar #nav li > ul { display: none !important; }
+
+/* ---------- Pages of the active section (#sub_nav) ---------- */
+
+#ap-sidebar #sub_nav, #ap-sidebar #customQ_nav {
+  display: block !important; position: static !important;
+  width: auto !important; height: auto !important;
+  margin: 14px 0 0 !important; padding: 12px 0 0 !important;
+  border: 0 !important; border-top: 0.5px solid var(--ap-separator-strong) !important;
+  background: none !important; box-shadow: none !important; overflow: visible !important;
+}
+#ap-sidebar #customQ_nav #sub_nav { margin: 0 !important; padding: 0 !important; border: 0 !important; }
+#ap-sidebar #sub_nav > li {
+  display: block !important; position: relative !important; float: none !important;
+  width: auto !important; height: auto !important;
+  margin: 0 0 1px !important; padding: 0 !important;
+  border: 0 !important; background: none !important;
+}
+#ap-sidebar #sub_nav > li > a {
+  display: flex !important; align-items: center; gap: 9px;
+  width: auto !important; max-width: none !important;
+  height: 32px !important; box-sizing: border-box;
+  margin: 0 !important; padding: 0 10px 0 12px !important;
+  border-radius: 8px !important;
+  background: none !important; background-image: none !important; box-shadow: none !important;
+  color: var(--ap-text-2) !important;
+  font-size: 13px !important; font-weight: 500 !important;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+#ap-sidebar #sub_nav > li > a::after { content: none !important; }
+#ap-sidebar #sub_nav > li > a::before {
+  font-family: FontAwesome; font-weight: normal; content: "\f111";
+  flex: none; width: 16px; text-align: center; font-size: 6px; color: var(--ap-text-3);
+}
+#ap-sidebar #sub_nav > li:hover > a { background: var(--ap-fill) !important; color: var(--ap-text) !important; }
+#ap-sidebar #sub_nav > li > a.active,
+#ap-sidebar #sub_nav > li.active > a {
+  background: var(--ap-fill-2) !important; color: var(--ap-text) !important; font-weight: 600 !important;
+}
+#ap-sidebar #sub_nav > li > a.active::before,
+#ap-sidebar #sub_nav > li.active > a::before { color: var(--ap-blue); }
+
+/* Queues: inbox icon, count on the right, chevron points to the flyout */
+#ap-sidebar #customQ_nav #sub_nav > li.item > a::before { content: "\f01c"; font-size: 13px; }
+#ap-sidebar #customQ_nav #sub_nav > li.item > a[href="#"]::before { content: "\f002"; }
+#ap-sidebar #customQ_nav #sub_nav > li.item > a > i.pull-right {
+  order: 3; margin: 0 0 0 auto !important; float: none !important; font-size: 0 !important;
+}
+#ap-sidebar #customQ_nav #sub_nav > li.item > a > i.pull-right::before {
+  content: "\f105"; font-size: 13px; color: var(--ap-text-3);
+}
+#ap-sidebar #customQ_nav #sub_nav > li.item > a > #queue-count-bucket { order: 2; margin-left: auto; color: var(--ap-text-3); font-size: 12px; }
+
+#ap-sidebar #customQ_nav ul li.item div.customQ-dropdown {
+  position: absolute !important; z-index: 10;
+  top: -6px !important; left: calc(100% + 6px) !important; right: auto !important;
+  margin: 0 !important;
+}
+#ap-sidebar #customQ_nav ul li.item::after {   /* hover bridge to the flyout */
+  top: 0 !important; left: 100% !important; right: auto !important;
+  width: 10px; height: 100% !important;
+}
+
+/* Primary action on top of the queue list */
+#ap-sidebar #sub_nav > li:has(> a.newTicket) {
+  position: static !important; margin: 0 0 10px !important;
+  display: block !important;
+}
+#ap-sidebar #sub_nav > li > a.newTicket {
+  justify-content: center; height: 34px !important;
+  border-radius: 9px !important;
+  background: var(--ap-blue) !important; color: #fff !important; font-weight: 600 !important;
+  box-shadow: 0 1px 2px rgba(0,0,0,.15) !important;
+}
+#ap-sidebar #sub_nav > li > a.newTicket::before { content: "\f067"; font-size: 11px; color: #fff; width: auto; }
+#ap-sidebar #sub_nav > li > a.newTicket:hover { filter: brightness(1.08); }
+#ap-sidebar #customQ_nav #sub_nav { display: flex !important; flex-direction: column; align-items: stretch !important; }
+#ap-sidebar #customQ_nav #sub_nav > li:has(> a.newTicket) { order: -1; }
+
+/* ---------- Collapsed: icons only ---------- */
+
+html.ap-sb-collapsed .ap-sb-brand { display: none; }
+html.ap-sb-collapsed .ap-sb-top { justify-content: center; padding: 0; }
+html.ap-sb-collapsed #ap-sidebar #nav > li > a,
+html.ap-sb-collapsed #ap-sidebar #sub_nav > li > a {
+  justify-content: center; gap: 0; padding: 0 !important; font-size: 0 !important;
+}
+html.ap-sb-collapsed #ap-sidebar #sub_nav > li > a::before { font-size: 13px; }
+html.ap-sb-collapsed #ap-sidebar #sub_nav > li > a > *:not(.customQ-dropdown) { display: none !important; }
+html.ap-sb-collapsed #ap-sidebar #sub_nav > li > a.newTicket::before { font-size: 13px; }
+
+/* ---------- Mobile: slide-in drawer ---------- */
+
+@media (max-width: 900px) {
+  html.ap-sb-collapsed { --ap-sb-w: 260px; }
+  :root { --ap-sb-w: 260px; }
+  #container { padding: 0 12px !important; }
+  #ap-sidebar { transform: translateX(-100%); box-shadow: var(--ap-shadow-l); }
+  html.ap-sb-open #ap-sidebar { transform: none; }
+  .ap-sb-scroll { overflow-y: auto; }
+  .ap-sb-open { display: inline-flex; }
+  .ap-sb-collapse i::before { content: "\f00d"; }
+  html.ap-sb-collapsed .ap-sb-collapse i { transform: none; }
+  html.ap-sb-collapsed .ap-sb-brand { display: block; }
+  html.ap-sb-collapsed .ap-sb-top { justify-content: flex-start; padding: 0 10px 0 18px; }
+  html.ap-sb-collapsed #ap-sidebar #nav > li > a,
+  html.ap-sb-collapsed #ap-sidebar #sub_nav > li > a { justify-content: flex-start; gap: 10px; padding: 0 10px !important; font-size: 13px !important; }
+  html.ap-sb-collapsed #ap-sidebar #sub_nav > li > a > *:not(.customQ-dropdown) { display: revert !important; }
+  html.ap-sb-open .ap-sb-scrim {
+    display: block; position: fixed; inset: 0; z-index: 390; background: rgba(0,0,0,.3);
+  }
+  #ap-sidebar #sub_nav > li > a.newTicket { width: auto !important; padding: 0 12px !important; font-size: 13px !important; }
+  /* flyouts would leave the screen: child queues are listed inline */
+  #ap-sidebar #customQ_nav #sub_nav > li.item > a > i.pull-right,
+  #ap-sidebar #customQ_nav #sub_nav > li.item::after,
+  #ap-sidebar #customQ_nav .customQ-dropdown .add-queue,
+  #ap-sidebar #customQ_nav .customQ-dropdown li.top-level { display: none !important; }
+  #ap-sidebar #customQ_nav ul li.item div.customQ-dropdown {
+    display: block !important; position: static !important;
+    min-width: 0 !important; margin: 0 0 4px 28px !important; padding: 0 !important;
+    border: 0 !important; background: none !important; box-shadow: none !important;
+    -webkit-backdrop-filter: none; backdrop-filter: none;
+  }
+  #ap-sidebar #customQ_nav .customQ-dropdown ul { max-height: none !important; overflow: visible !important; }
+  #ap-sidebar #customQ_nav .customQ-dropdown li a { padding: 6px 8px !important; font-size: 12.5px; }
+}
