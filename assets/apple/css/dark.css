@@ -368,3 +368,13 @@ html[data-theme="dark"] .action-dropdown hr, html[data-theme="dark"] .customQ-dr
   background: rgba(255, 255, 255, 0.96); border: 0.5px solid var(--ap-separator-strong);
   box-shadow: var(--ap-shadow-l); border-radius: var(--ap-radius);
 }
+
+/* Thread events ("Creado por …") */
+html[data-theme="dark"] .thread-event .description,
+html[data-theme="dark"] .thread-event .description *:not(.avatar) { color: var(--ap-text-2) !important; background: transparent !important; }
+html[data-theme="dark"] .thread-event .description b,
+html[data-theme="dark"] .thread-event .description .username,
+html[data-theme="dark"] .thread-event .description a { color: var(--ap-text) !important; }
+html[data-theme="dark"] .thread-event .type-icon { background: var(--ap-surface-2, #2c2c2e) !important; border-color: var(--ap-border, #3a3a3c) !important; color: var(--ap-text) !important; }
+html[data-theme="dark"] .thread-event .type-icon::after { border-color: transparent !important; }
+html[data-theme="dark"] .thread-event .type-icon i { color: var(--ap-text-2) !important; }
