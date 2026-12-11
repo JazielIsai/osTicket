@@ -73,7 +73,7 @@ $tickets = $tickets->distinct('ticket_id')
 
 $nav->setTabActive('inbox');
 $ost->addExtraHeader('<link rel="stylesheet" href="'.ROOT_PATH
-    .'scp/css/inbox.css?v=1" media="all">');
+    .'scp/css/inbox.css?v='.@filemtime(ROOT_DIR.'scp/css/inbox.css').'" media="all">');
 require(STAFFINC_DIR.'header.inc.php');
 ?>
 <div class="inbox" id="inbox">
@@ -142,6 +142,7 @@ require(STAFFINC_DIR.'header.inc.php');
   </section>
 
   <section class="inbox-detail">
+    <button type="button" class="inbox-back" id="inbox-back"><i class="icon-chevron-left"></i> <?php echo __('Tickets'); ?></button>
     <div class="inbox-placeholder" id="inbox-placeholder">
       <i class="icon-envelope-alt"></i>
       <p><?php echo __('Selecciona un ticket para ver la conversación'); ?></p>
@@ -175,6 +176,7 @@ require(STAFFINC_DIR.'header.inc.php');
     for (var i = 0; i < items.length; i++) items[i].classList.remove('active');
     link.classList.add('active');
     holder.hidden = true;
+    document.getElementById('inbox').classList.add('is-reading');
     frame.hidden = false;
     frame.src = link.getAttribute('href');
     if (history.replaceState) {
@@ -189,6 +191,10 @@ require(STAFFINC_DIR.'header.inc.php');
     if (!link || e.metaKey || e.ctrlKey || e.shiftKey) return;
     e.preventDefault();
     open(link);
+  });
+
+  document.getElementById('inbox-back').addEventListener('click', function() {
+    document.getElementById('inbox').classList.remove('is-reading');
   });
 
   var wanted = new URLSearchParams(location.search).get('ticket'),
