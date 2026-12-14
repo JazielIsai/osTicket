@@ -103,7 +103,7 @@ div.hr {
 <?php if ($logo = $cfg->getClientLogo()) { ?>
     <img src="cid:<?php echo $logo->getKey(); ?>" class="logo"/>
 <?php } else { ?>
-    <img src="<?php echo INCLUDE_DIR . 'fpdf/print-logo.png'; ?>" class="logo"/>
+    <div style="font-size:16pt;font-weight:bold;color:#1d1d1f;"><?php echo Format::htmlchars($cfg->getTitle()); ?></div>
 <?php } ?>
     <div class="hr">&nbsp;</div>
     <table><tr>
