@@ -21,11 +21,10 @@ $section = 'home';
 require(CLIENTINC_DIR.'header.inc.php');
 ?>
 <?php
-/*
- * Service expectations shown on the home page. Edit to match your team.
- */
-$supportHours = __('Lunes a viernes, 9:00 a 18:00');
-$responseTime = __('Respondemos en menos de 24 horas hábiles');
+require_once CLIENTINC_DIR.'support-info.inc.php';
+$apSupport = ap_support_info();
+$supportHours = $apSupport['hours'];
+$responseTime = $apSupport['response'];
 
 $kbOn = $cfg && $cfg->isKnowledgebaseEnabled();
 $canOpen = $cfg->getClientRegistrationMode() != 'disabled' || !$cfg->isClientLoginRequired();

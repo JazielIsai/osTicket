@@ -38,12 +38,12 @@ if (isset($user) && $user instanceof ClientCreateRequest) {
 $info = Format::htmlchars(($errors && $_POST)?$_POST:$info);
 
 ?>
-<h1><?php echo __('Account Registration'); ?></h1>
-<p><?php echo __(
-'Use the forms below to create or update the information we have on file for your account'
-); ?>
-</p>
-<form action="account.php" method="post">
+<div class="ct-formpage">
+<header class="ct-formhead">
+    <h1 class="ct-title"><?php echo __('Crea tu cuenta'); ?></h1>
+    <p class="kb-lead"><?php echo __('Con una cuenta ves todas tus solicitudes en un solo lugar. Te enviaremos un correo para confirmar tu dirección y elegir tu contraseña.'); ?></p>
+</header>
+<form action="account.php" method="post" class="ct-form">
   <?php csrf_token(); ?>
   <input type="hidden" name="do" value="<?php echo $info['backend'] ? 'import' : 'create'; ?>" />
 <table width="800" class="padded">
@@ -95,19 +95,19 @@ $info = Format::htmlchars(($errors && $_POST)?$_POST:$info);
 <?php } else { ?>
 <tr>
     <td colspan="2">
-        <?php echo __('Confirm your email address to set your password.'); ?>
+        <?php echo __('Al crear la cuenta te enviaremos un correo para confirmar tu dirección y elegir tu contraseña.'); ?>
     </td>
 </tr>
 <?php } ?>
 </tbody>
 </table>
-<hr>
-<p style="text-align: center;">
-    <input type="submit" value="<?php echo __('Register'); ?>"/>
-    <input type="button" value="<?php echo __('Cancel'); ?>" onclick="javascript:
-        window.location.href='index.php';"/>
-</p>
+<div class="ct-form-actions">
+    <a class="ap-open-cancel" href="index.php"><?php echo __('Cancelar'); ?></a>
+    <button type="submit" class="ap-open-submit"><?php echo __('Crear cuenta'); ?></button>
+</div>
+<p class="ap-auth-alt"><?php echo __('¿Ya tienes cuenta?'); ?> <a href="login.php"><?php echo __('Inicia sesión'); ?></a></p>
 </form>
+</div>
 <?php if (!isset($info['timezone'])) { ?>
 <!-- Auto detect client's timezone where possible -->
 <script type="text/javascript" src="<?php echo ROOT_PATH; ?>js/jstz.min.js"></script>

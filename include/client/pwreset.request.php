@@ -3,23 +3,22 @@ if(!defined('OSTCLIENTINC')) die('Access Denied');
 
 $userid=Format::input($_POST['userid']);
 ?>
-<h1><?php echo __('Forgot My Password'); ?></h1>
-<p><?php echo __(
-'Enter your username or email address in the form below and press the <strong>Send Email</strong> button to have a password reset link sent to your email account on file.');
-?>
-
-<form action="pwreset.php" method="post" id="clientLogin">
-    <div style="width:50%;display:inline-block">
+<div class="ap-auth is-single">
+<form action="pwreset.php" method="post" id="clientLogin" class="ap-auth-card">
     <?php csrf_token(); ?>
     <input type="hidden" name="do" value="sendmail"/>
-    <strong><?php echo Format::htmlchars($banner); ?></strong>
-    <br>
-    <div>
-        <label for="username"><?php echo __('Username'); ?>:</label>
-        <input id="username" type="text" name="userid" size="30" value="<?php echo $userid; ?>">
-    </div>
-    <p>
-        <input class="btn" type="submit" value="<?php echo __('Send Email'); ?>">
-    </p>
-    </div>
+    <span class="ap-auth-mark" aria-hidden="true"><i class="icon-key"></i></span>
+    <h1 class="ap-auth-title"><?php echo __('¿Olvidaste tu contraseña?'); ?></h1>
+    <p class="ap-auth-sub"><?php echo __('Escribe tu correo o usuario y te enviaremos un enlace para crear una nueva.'); ?></p>
+<?php if ($banner && $_POST) { ?>
+    <div class="ap-auth-error" role="alert"><i class="icon-warning-sign"></i> <?php echo Format::htmlchars($banner); ?></div>
+<?php } ?>
+    <label class="ap-field">
+        <span><?php echo __('Correo electrónico o usuario'); ?></span>
+        <input id="username" type="text" name="userid" value="<?php echo $userid; ?>"
+            autocomplete="username" autocapitalize="off" spellcheck="false" required autofocus>
+    </label>
+    <button type="submit" class="ap-auth-submit"><?php echo __('Enviar enlace'); ?></button>
+    <p class="ap-auth-alt"><a href="login.php"><?php echo __('Volver a iniciar sesión'); ?></a></p>
 </form>
+</div>
