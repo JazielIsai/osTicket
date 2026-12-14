@@ -1,0 +1,9 @@
+#Email template: message.autoresp.yaml
+#Diseño del Centro de soporte (portal Apple).
+---
+notes: |
+  Confirma al cliente que su nuevo mensaje quedó registrado.
+subject: |
+  Recibimos tu mensaje [#%{ticket.number}]
+body: |
+  <div style="background:#f5f5f7;padding:32px 12px;font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;color:#1d1d1f"><div style="max-width:560px;margin:0 auto"><p style="margin:0 0 16px;font-size:15px;font-weight:600;color:#1d1d1f">%{company.name}</p><div style="background:#ffffff;border-radius:18px;padding:28px 28px 30px;font-size:16px;line-height:1.55"><p style="margin:0 0 6px;font-size:13px;color:#6e6e73">Solicitud #%{ticket.number}</p><h1 style="margin:0 0 12px;font-size:22px;line-height:1.25;color:#1d1d1f">Gracias, %{recipient.name.first}</h1><p style="margin:0">Agregamos tu mensaje a la solicitud <strong>#%{ticket.number}</strong>. Te avisaremos cuando tengamos novedades.</p><p style="margin:24px 0 0"><a href="%{recipient.ticket_link}" style="display:inline-block;padding:12px 22px;border-radius:12px;background:#0071e3;color:#ffffff;font-weight:600;text-decoration:none">Ver mi solicitud</a></p></div><p style="margin:18px 8px 0;font-size:13px;line-height:1.5;color:#6e6e73">No hace falta que vuelvas a escribir: todo queda en la misma solicitud.</p></div></div>
