@@ -1148,3 +1148,56 @@ html[data-theme="dark"] .thread-entry.message .header { background: var(--ap-sur
 }
 /* Light mode: cards sit on a white page, so give them an edge */
 html:not([data-theme="dark"]) .ap-tk-side table.ticket_info > tbody > tr { box-shadow: inset 0 0 0 0.5px var(--ap-separator-strong), var(--ap-shadow-s); background: var(--ap-bg, #f5f5f7); }
+
+/* ==========================================================================
+   Agent: open a new ticket, as sectioned cards
+   ========================================================================== */
+form.ap-newticket { max-width: 980px; }
+form.ap-newticket > table.form_table { display: block; width: 100% !important; border: 0 !important; background: transparent !important; table-layout: auto; }
+form.ap-newticket > table.form_table > thead,
+form.ap-newticket > table.form_table > tbody {
+  display: block; margin: 0 0 16px; padding: 6px 22px 14px; border-radius: 16px;
+  background: var(--ap-surface); box-shadow: var(--ap-shadow-s);
+}
+html[data-theme="dark"] form.ap-newticket > table.form_table > thead,
+html[data-theme="dark"] form.ap-newticket > table.form_table > tbody { box-shadow: inset 0 0 0 0.5px var(--ap-separator-strong); }
+html:not([data-theme="dark"]) form.ap-newticket > table.form_table > thead,
+html:not([data-theme="dark"]) form.ap-newticket > table.form_table > tbody { box-shadow: inset 0 0 0 0.5px var(--ap-separator-strong), var(--ap-shadow-s); }
+form.ap-newticket > table.form_table > tbody:empty { display: none; }
+/* a section header row closes the card above and opens a new one visually */
+form.ap-newticket > table.form_table tr { display: grid; grid-template-columns: 190px minmax(0, 1fr); gap: 4px 16px; align-items: center; padding: 8px 0; border: 0 !important; }
+form.ap-newticket > table.form_table tr + tr { border-top: 0.5px solid var(--ap-separator) !important; }
+form.ap-newticket > table.form_table td, form.ap-newticket > table.form_table th { display: block; width: auto !important; padding: 0 !important; border: 0 !important; background: transparent !important; }
+form.ap-newticket > table.form_table tr > td[colspan], form.ap-newticket > table.form_table tr > th[colspan] { grid-column: 1 / -1; }
+form.ap-newticket > table.form_table th[colspan] { padding: 10px 0 4px !important; text-align: left; }
+form.ap-newticket > table.form_table th[colspan] em { font-style: normal; font-size: 14px; color: var(--ap-text-2); }
+form.ap-newticket > table.form_table th[colspan] strong { display: block; font-size: 17px; font-weight: 600; color: var(--ap-text); }
+form.ap-newticket > table.form_table tr:has(> th[colspan]) + tr { border-top: 0 !important; }
+form.ap-newticket > table.form_table td:first-child:not([colspan]) { font-size: 14px; color: var(--ap-text-2); }
+form.ap-newticket .ap-newticket-actions, form.ap-newticket p.ap-newticket-actions { display: flex; justify-content: flex-end; gap: 10px; margin: 8px 0 0 !important; }
+@media (max-width: 760px) {
+  form.ap-newticket > table.form_table tr { grid-template-columns: 1fr; }
+  form.ap-newticket > table.form_table > thead, form.ap-newticket > table.form_table > tbody { padding: 4px 14px 10px; }
+  form.ap-newticket p.ap-newticket-actions { flex-direction: column-reverse; }
+  form.ap-newticket p.ap-newticket-actions input { width: 100%; }
+}
+form.ap-newticket > table.form_table > thead { display: none; }
+form.ap-newticket > table.form_table th[colspan] em { font-size: 0; }
+form.ap-newticket > table.form_table th[colspan] em strong { font-size: 17px; }
+form.ap-newticket > table.form_table th[colspan] em .error, form.ap-newticket > table.form_table th[colspan] em font { font-size: 13px; }
+form.ap-newticket > table.form_table tr { align-items: start; }
+form.ap-newticket > table.form_table td:first-child:not([colspan]) { padding-top: 9px !important; }
+form.ap-newticket > table.form_table td > span { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+form.ap-newticket .select2-container { max-width: 100%; }
+form.ap-newticket > table.form_table tr, form.ap-newticket > table.form_table td, form.ap-newticket > table.form_table th { height: auto !important; }
+form.ap-newticket > table.form_table th[colspan], form.ap-newticket > table.form_table th[colspan] * { text-align: left !important; }
+form.ap-newticket > table.form_table tr { width: 100% !important; box-sizing: border-box; margin: 0 !important; }
+
+/* Dialogs and their backdrop must sit above the sidebar (z-index 400) */
+#overlay { z-index: 1000 !important; }
+.dialog, #popup { z-index: 1001 !important; }
+.ui-datepicker, .select2-container--open .select2-dropdown, .select2-dropdown { z-index: 1100 !important; }
+form.ap-newticket > table.form_table > tbody:not(:has(tr)) { display: none; }
+#content form.ap-newticket > table.form_table > thead { display: none; }
+#content form.ap-newticket > table.form_table > tbody { box-sizing: border-box; width: 100% !important; }
+@media (max-width: 760px) { #content form.ap-newticket > table.form_table tr { display: grid; grid-template-columns: minmax(0, 1fr); } }
