@@ -142,9 +142,10 @@ $isCaptcha = $cfg && $cfg->isCaptchaEnabled() && (!$thisclient || !$thisclient->
             <li><?php echo __('Una persona de nuestro equipo revisa tu caso.'); ?></li>
             <li><?php echo __('Te respondemos por correo y en tu solicitud.'); ?></li>
         </ol>
+<?php require_once CLIENTINC_DIR.'support-info.inc.php'; $apSupport = ap_support_info(); ?>
         <ul class="as-expect">
-            <li><i class="icon-time"></i> <?php echo __('Lunes a viernes, 9:00 a 18:00'); ?></li>
-            <li><i class="icon-envelope-alt"></i> <?php echo __('Respondemos en menos de 24 horas hábiles'); ?></li>
+            <li><i class="icon-time"></i> <?php echo $apSupport['hours']; ?></li>
+            <li><i class="icon-envelope-alt"></i> <?php echo $apSupport['response']; ?></li>
         </ul>
     </div>
 <?php if ($cfg && $cfg->isKnowledgebaseEnabled()) { ?>

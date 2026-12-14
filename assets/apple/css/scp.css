@@ -1106,3 +1106,45 @@ html[data-theme="dark"] .thread-entry.message .header { background: var(--ap-sur
   #basic_search { display: flex; flex-direction: column; gap: 8px; }
   #basic_search > .pull-right { float: none !important; order: 2; align-self: flex-end; margin: 0 !important; }
 }
+
+/* ==========================================================================
+   Task view: same two-column layout as the ticket view
+   ========================================================================== */
+#task_content:has(> .ap-tk-side) .ap-tk-side > br { display: none; }
+@media (min-width: 1100px) {
+  #task_content:has(> .ap-tk-side) {
+    display: grid; grid-template-columns: minmax(0, 1fr) clamp(300px, 24vw, 360px);
+    column-gap: 28px; align-items: start;
+  }
+  #task_content:has(> .ap-tk-side) > * { grid-column: 1; min-width: 0; }
+  #task_content:has(> .ap-tk-side) > div:first-child,
+  #task_content:has(> .ap-tk-side) > .tixTitle { grid-column: 1 / -1; }
+  #task_content:has(> .ap-tk-side) > .clear:not(.tixTitle) { display: none; }
+  #task_content:has(> .ap-tk-side) > .ap-tk-side { grid-column: 2; grid-row: 3 / span 30; position: sticky; top: 72px; max-height: calc(100vh - 90px); overflow: auto; scrollbar-width: thin; }
+}
+
+/* ==========================================================================
+   Agent panel on phones: settings-style forms, dashboard, wide lists
+   ========================================================================== */
+@media (max-width: 760px) {
+  #content table.form_table, #content table.table,
+  #content table.form_table > tbody, #content table.table > tbody,
+  #content table.form_table > thead, #content table.table > thead { display: block; width: 100% !important; }
+  #content table.form_table tr, #content table.table tr { display: flex; flex-direction: column; gap: 4px; padding: 8px 0; height: auto !important; }
+  #content table.form_table td, #content table.form_table th,
+  #content table.table td, #content table.table th { display: block; width: auto !important; max-width: 100%; padding: 0 !important; box-sizing: border-box; }
+  #content table.form_table input:not([type=checkbox]):not([type=radio]),
+  #content table.form_table select, #content table.form_table textarea,
+  #content table.table input:not([type=checkbox]):not([type=radio]),
+  #content table.table select, #content table.table textarea { max-width: 100% !important; box-sizing: border-box; }
+  #content table.form_table .error, #content table.table .error { width: auto !important; }
+  #content .select2-container { max-width: 100% !important; }
+
+  /* dashboard: swipeable period tabs and stats table */
+  #content ul.clean.tabs, #content ul.tabs { display: flex; overflow-x: auto; flex-wrap: nowrap; max-width: 100%; scrollbar-width: none; }
+  #content ul.tabs > li { flex: 0 0 auto; }
+  #content table.dashboard-stats { display: block; max-width: 100%; overflow-x: auto; }
+  #content #line-chart-here, #content .chart, #content svg { max-width: 100%; }
+}
+/* Light mode: cards sit on a white page, so give them an edge */
+html:not([data-theme="dark"]) .ap-tk-side table.ticket_info > tbody > tr { box-shadow: inset 0 0 0 0.5px var(--ap-separator-strong), var(--ap-shadow-s); background: var(--ap-bg, #f5f5f7); }

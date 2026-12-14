@@ -1,10 +1,10 @@
-<h1><?php echo __('Manage Your Profile Information'); ?></h1>
 <?php require_once INCLUDE_DIR.'class.emailchange.php'; ?>
-<p><?php echo __(
-'Use the forms below to update the information we have on file for your account'
-); ?>
-</p>
-<form action="profile.php" method="post">
+<div class="ct-formpage">
+<header class="ct-formhead">
+    <h1 class="ct-title"><?php echo __('Mi perfil'); ?></h1>
+    <p class="kb-lead"><?php echo __('Mantén tus datos al día para que podamos contactarte.'); ?></p>
+</header>
+<form action="profile.php" method="post" class="ct-form">
   <?php csrf_token(); ?>
 <table width="800" class="padded">
 <?php
@@ -94,20 +94,18 @@ $selected = ($info['lang'] == $l['code']) ? 'selected="selected"' : ''; ?>
 <?php } ?>
 <?php } ?>
 </table>
-<hr>
-<p style="text-align: center;">
-    <input type="submit" value="<?php echo __('Update'); ?>"/>
-    <input type="reset" value="<?php echo __('Reset'); ?>"/>
-    <input type="button" value="<?php echo __('Cancel'); ?>" onclick="javascript:
-        window.location.href='index.php';"/>
-</p>
+<div class="ct-form-actions">
+    <a class="ap-open-cancel" href="index.php"><?php echo __('Cancelar'); ?></a>
+    <button type="submit" class="ap-open-submit"><?php echo __('Guardar cambios'); ?></button>
+</div>
 </form>
 <?php if (ClientEmailChange::canRequest($user)) {
     if ($pending = ClientEmailChange::pending($user)) { ?>
-<p><?php echo __('Pending email change to'); ?>
+<p class="ct-note"><?php echo __('Pending email change to'); ?>
     <strong><?php echo Format::htmlchars($pending['address']); ?></strong>.
     <?php echo __('Check that inbox for the confirmation link. Your current email remains active until confirmation.'); ?>
 </p>
 <?php } ?>
-<p><a href="email-change.php"><?php echo __('Change email address'); ?></a></p>
+<p class="ct-note"><a href="email-change.php"><i class="icon-envelope"></i> <?php echo __('Cambiar mi correo electrónico'); ?></a></p>
 <?php } ?>
+</div>

@@ -428,7 +428,7 @@ class EmailTemplateGroup {
         return self::lookup(self::create($vars, $errors));
     }
 
-    function getIdByName($name){
+    static function getIdByName($name){
         $sql='SELECT tpl_id FROM '.EMAIL_TEMPLATE_GRP_TABLE.' WHERE name='.db_input($name);
         if(($res=db_query($sql)) && db_num_rows($res))
             list($id)=db_fetch_row($res);

@@ -313,6 +313,7 @@ if ($task->isOverdue())
 </div>
 <?php
 if (!$ticket) { ?>
+<aside class="ap-tk-side" aria-label="<?php echo __('Task details'); ?>">
     <table class="ticket_info" cellspacing="0" cellpadding="0" width="940" border="0">
         <tr>
             <td width="50%">
@@ -525,6 +526,7 @@ if (!$ticket) { ?>
     } ?>
 <?php
 } ?>
+<?php if (!$ticket) echo '</aside>'; ?>
 <div class="clear"></div>
 <div id="task_thread_container">
     <div id="task_thread_content" class="tab_content">

@@ -1,11 +1,14 @@
-<h1><?php echo __('Forgot My Password'); ?></h1>
-<p><?php echo __(
-'Enter your username or email address in the form below and press the <strong>Send Email</strong> button to have a password reset link sent to your email account on file.');
-?>
-
-<form action="pwreset.php" method="post" id="clientLogin">
-<div style="width:50%;display:inline-block"><?php echo __(
-    'If the information provided is valid a password reset email will be sent to the email address you have on file. If you do not receive the email or have trouble reseting your password, please contact support.'
-); ?>
-    </div>
-</form>
+<div class="ap-auth is-single">
+<div class="ap-auth-card">
+    <span class="ap-auth-mark is-green" aria-hidden="true"><i class="icon-envelope"></i></span>
+    <h1 class="ap-auth-title"><?php echo __('Revisa tu correo'); ?></h1>
+    <p class="ap-auth-sub"><?php echo __('Si los datos coinciden con una cuenta, te enviamos un enlace para crear una contraseña nueva.'); ?></p>
+    <ul class="ap-auth-tips">
+        <li><?php echo __('El enlace puede tardar unos minutos en llegar.'); ?></li>
+        <li><?php echo __('Busca también en la carpeta de spam o correo no deseado.'); ?></li>
+        <li><?php echo __('¿No llegó? Puedes pedirlo de nuevo o contactar a soporte.'); ?></li>
+    </ul>
+    <a class="ap-auth-submit ap-auth-btnlink" href="login.php"><?php echo __('Volver a iniciar sesión'); ?></a>
+    <p class="ap-auth-alt"><a href="pwreset.php"><?php echo __('Enviar de nuevo'); ?></a></p>
+</div>
+</div>

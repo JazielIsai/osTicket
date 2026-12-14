@@ -137,140 +137,84 @@ $tickets->values(
 );
 
 ?>
-<div class="search well">
-<div class="flush-left">
-<form action="tickets.php" method="get" id="ticketSearchForm">
-    <input type="hidden" name="a"  value="search">
-    <input type="text" name="keywords" size="30" value="<?php echo Format::htmlchars($settings['keywords']); ?>">
-    <input type="submit" value="<?php echo __('Search');?>">
-<div class="pull-right">
-    <?php echo __('Help Topic'); ?>:
-    <select name="topic_id" class="nowarn" onchange="javascript: this.form.submit(); ">
-        <option value="">&mdash; <?php echo __('All Help Topics');?> &mdash;</option>
-<?php
-foreach (Topic::getHelpTopics(true) as $id=>$name) {
-        $count = $thisclient->getNumTopicTickets($id, $org_tickets);
-        if ($count == 0)
-            continue;
-?>
-        <option value="<?php echo $id; ?>"i
-            <?php if ($settings['topic_id'] == $id) echo 'selected="selected"'; ?>
-            ><?php echo sprintf('%s (%d)', Format::htmlchars($name),
-                $thisclient->getNumTopicTickets($id)); ?></option>
-<?php } ?>
-    </select>
-</div>
-</form>
-</div>
+<div class="ct-list">
+<header class="ct-list-head">
+    <div>
+        <h1 class="ct-title"><?php echo __('Mis solicitudes'); ?></h1>
+        <p class="kb-lead"><?php echo __('Aquí ves el avance de todo lo que nos has escrito.'); ?></p>
+    </div>
+    <a class="kb-contact-btn" href="open.php"><i class="icon-plus"></i>&nbsp; <?php echo __('Nueva solicitud'); ?></a>
+</header>
 
+<div class="ct-toolbar">
+    <nav class="ct-seg" aria-label="<?php echo __('Estado'); ?>">
+        <a class="<?php if ($status == 'open') echo 'active'; ?>"
+            href="?<?php echo Http::build_query(array('a' => 'search', 'status' => 'open')); ?>"><?php
+            echo __('Abiertas'); ?> <em><?php echo (int) $openTickets; ?></em></a>
+        <a class="<?php if ($status == 'closed') echo 'active'; ?>"
+            href="?<?php echo Http::build_query(array('a' => 'search', 'status' => 'closed')); ?>"><?php
+            echo __('Cerradas'); ?> <em><?php echo (int) $closedTickets; ?></em></a>
+    </nav>
+    <form action="tickets.php" method="get" id="ticketSearchForm" class="ct-search" role="search">
+        <input type="hidden" name="a" value="search">
+        <i class="icon-search" aria-hidden="true"></i>
+        <input type="search" name="keywords" value="<?php echo Format::htmlchars($settings['keywords']); ?>"
+            placeholder="<?php echo __('Buscar por asunto o número'); ?>" aria-label="<?php echo __('Buscar'); ?>">
+<?php
+$topicOpts = array();
+foreach (Topic::getHelpTopics(true) as $id => $name) {
+    if ($thisclient->getNumTopicTickets($id, $org_tickets)) $topicOpts[$id] = $name;
+}
+if (count($topicOpts) > 1) { ?>
+        <select name="topic_id" class="nowarn" onchange="this.form.submit();" aria-label="<?php echo __('Tema'); ?>">
+            <option value=""><?php echo __('Todos los temas'); ?></option>
+<?php foreach ($topicOpts as $id => $name) { ?>
+            <option value="<?php echo $id; ?>" <?php if ($settings['topic_id'] == $id) echo 'selected'; ?>><?php echo Format::htmlchars($name); ?></option>
+<?php } ?>
+        </select>
+<?php } ?>
+    </form>
+</div>
 <?php if ($settings['keywords'] || $settings['topic_id'] || $_REQUEST['sort']) { ?>
-<div style="margin-top:10px"><strong><a href="?clear" style="color:#777"><i class="icon-remove-circle"></i> <?php echo __('Clear all filters and sort'); ?></a></strong></div>
+<p class="ct-clear"><a href="?clear"><i class="icon-remove-circle"></i> <?php echo __('Quitar filtros'); ?></a></p>
 <?php } ?>
 
-</div>
-
-
-<h1 style="margin:10px 0">
-    <a href="<?php echo Http::refresh_url(); ?>"
-        ><i class="refresh icon-refresh"></i>
-    <?php echo __('Tickets'); ?>
-    </a>
-
-<div class="pull-right states">
-    <small>
-<?php if ($openTickets) { ?>
-    <i class="icon-file-alt"></i>
-    <a class="state <?php if ($status == 'open') echo 'active'; ?>"
-        href="?<?php echo Http::build_query(array('a' => 'search', 'status' => 'open')); ?>">
-    <?php echo __('Open'); if ($openTickets > 0) echo sprintf(' (%d)', $openTickets); ?>
-    </a>
-    <?php if ($closedTickets) { ?>
-    &nbsp;
-    <span style="color:lightgray">|</span>
-    <?php }
-}
-if ($closedTickets) {?>
-    &nbsp;
-    <i class="icon-file-text"></i>
-    <a class="state <?php if ($status == 'closed') echo 'active'; ?>"
-        href="?<?php echo Http::build_query(array('a' => 'search', 'status' => 'closed')); ?>">
-    <?php echo __('Closed'); if ($closedTickets > 0) echo sprintf(' (%d)', $closedTickets); ?>
-    </a>
-<?php } ?>
-    </small>
-</div>
-</h1>
-<table id="ticketTable" width="800" border="0" cellspacing="0" cellpadding="0">
-    <caption><?php echo $showing; ?></caption>
-    <thead>
-        <tr>
-            <th nowrap>
-                <a href="tickets.php?sort=ID&order=<?php echo $negorder; ?><?php echo $qstr; ?>" title="<?php echo sprintf('%s %s', __('Sort By'), __('Ticket ID')); ?>"><?php echo __('Ticket #');?>&nbsp;<i class="icon-sort"></i></a>
-            </th>
-            <th width="120">
-                <a href="tickets.php?sort=date&order=<?php echo $negorder; ?><?php echo $qstr; ?>" title="<?php echo sprintf('%s %s', __('Sort By'), __('Date')); ?>"><?php echo __('Create Date');?>&nbsp;<i class="icon-sort"></i></a>
-            </th>
-            <th width="100">
-                <a href="tickets.php?sort=status&order=<?php echo $negorder; ?><?php echo $qstr; ?>" title="<?php echo sprintf('%s %s', __('Sort By'), __('Status')); ?>"><?php echo __('Status');?>&nbsp;<i class="icon-sort"></i></a>
-            </th>
-            <th width="320">
-                <a href="tickets.php?sort=subject&order=<?php echo $negorder; ?><?php echo $qstr; ?>" title="<?php echo sprintf('%s %s', __('Sort By'), __('Subject')); ?>"><?php echo __('Subject');?>&nbsp;<i class="icon-sort"></i></a>
-            </th>
-            <th width="120">
-                <a href="tickets.php?sort=dept&order=<?php echo $negorder; ?><?php echo $qstr; ?>" title="<?php echo sprintf('%s %s', __('Sort By'), __('Department')); ?>"><?php echo __('Department');?>&nbsp;<i class="icon-sort"></i></a>
-            </th>
-        </tr>
-    </thead>
-    <tbody>
-    <?php
-     $subject_field = TicketForm::objects()->one()->getField('subject');
-     $defaultDept=Dept::getDefaultDeptName(); //Default public dept.
-     if ($tickets->exists(true)) {
-         foreach ($tickets as $T) {
-            $dept = $T['dept__ispublic']
-                ? Dept::getLocalById($T['dept_id'], 'name', $T['dept__name'])
-                : $defaultDept;
-            $subject = $subject_field->display(
-                $subject_field->to_php($T['cdata__subject']) ?: $T['cdata__subject']
-            );
-            $status = TicketStatus::getLocalById($T['status_id'], 'value', $T['status__name']);
-            if (false) // XXX: Reimplement attachment count support
-                $subject.='  &nbsp;&nbsp;<span class="Icon file"></span>';
-
-            $ticketNumber=$T['number'];
-            if($T['isanswered'] && !strcasecmp($T['status__state'], 'open')) {
-                $subject="<b>$subject</b>";
-                $ticketNumber="<b>$ticketNumber</b>";
-            }
-            $thisclient->getId() != $T['user_id'] ? $isCollab = true : $isCollab = false;
-            ?>
-            <tr id="<?php echo $T['ticket_id']; ?>">
-                <td>
-                <a class="Icon <?php echo strtolower($T['source']); ?>Ticket" title="<?php echo $T['user__default_email__address']; ?>"
-                    href="tickets.php?id=<?php echo $T['ticket_id']; ?>"><?php echo $ticketNumber; ?></a>
-                </td>
-                <td><?php echo Format::date($T['created']); ?></td>
-                <td><?php echo $status; ?></td>
-                <td>
-                  <?php if ($isCollab) {?>
-                    <div style="max-height: 1.2em; max-width: 320px;" class="link truncate" href="tickets.php?id=<?php echo $T['ticket_id']; ?>"><i class="icon-group"></i> <?php echo $subject; ?></div>
-                  <?php } else {?>
-                    <div style="max-height: 1.2em; max-width: 320px;" class="link truncate" href="tickets.php?id=<?php echo $T['ticket_id']; ?>"><?php echo $subject; ?></div>
-                    <?php } ?>
-                </td>
-                <td><span class="truncate"><?php echo $dept; ?></span></td>
-            </tr>
-        <?php
-        }
-
-     } else {
-         echo '<tr><td colspan="5">'.__('Your query did not match any records').'</td></tr>';
-     }
-    ?>
-    </tbody>
-</table>
 <?php
-if ($total) {
-    echo '<div>&nbsp;'.__('Page').':'.$pageNav->getPageLinks().'&nbsp;</div>';
-}
-?>
+$subject_field = TicketForm::objects()->one()->getField('subject');
+$defaultDept = Dept::getDefaultDeptName();
+if ($tickets->exists(true)) { ?>
+<ul class="ct-tickets">
+<?php foreach ($tickets as $T) {
+        $dept = $T['dept__ispublic']
+            ? Dept::getLocalById($T['dept_id'], 'name', $T['dept__name'])
+            : $defaultDept;
+        $subject = $subject_field->display(
+            $subject_field->to_php($T['cdata__subject']) ?: $T['cdata__subject']);
+        $stLabel = TicketStatus::getLocalById($T['status_id'], 'value', $T['status__name']);
+        $isOpen = !strcasecmp($T['status__state'], 'open');
+        $answered = $T['isanswered'] && $isOpen;
+        $isCollab = $thisclient->getId() != $T['user_id']; ?>
+    <li><a href="tickets.php?id=<?php echo $T['ticket_id']; ?>" class="<?php if ($answered) echo 'is-new'; ?>">
+        <span class="ct-t-main">
+            <span class="ct-t-subj"><?php if ($isCollab) echo '<i class="icon-group" title="'.__('Compartida contigo').'"></i> '; echo $subject; ?></span>
+            <span class="ct-t-meta">#<?php echo $T['number']; ?> · <?php echo Format::htmlchars($dept); ?> · <?php echo Format::date($T['created']); ?></span>
+        </span>
+        <span class="ct-pill is-<?php echo $isOpen ? ($answered ? 'answered' : 'open') : 'closed'; ?>"><?php
+            echo $answered ? __('Te respondimos') : Format::htmlchars($stLabel); ?></span>
+        <i class="icon-angle-right ct-t-go" aria-hidden="true"></i>
+    </a></li>
+<?php } ?>
+</ul>
+<?php if ($total && $pageNav->getNumPages() > 1) { ?>
+<div class="ct-pages"><?php echo $pageNav->getPageLinks(); ?></div>
+<?php } ?>
+<?php } else { ?>
+<div class="kb-noresults">
+    <span class="as-tile-icon is-blue"><i class="icon-inbox"></i></span>
+    <strong><?php echo ($settings['keywords'] || $settings['topic_id'])
+        ? __('No hay solicitudes que coincidan.') : ($status == 'closed' ? __('No tienes solicitudes cerradas.') : __('No tienes solicitudes abiertas.')); ?></strong>
+    <small><?php echo __('Cuando nos escribas, aquí podrás seguir el avance.'); ?></small>
+    <a href="open.php"><?php echo __('Contactar a soporte'); ?></a>
+</div>
+<?php } ?>
+</div>
