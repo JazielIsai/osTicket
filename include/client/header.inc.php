@@ -21,7 +21,7 @@ if ($lang
         && (@$info['direction'] == 'rtl'))
     echo ' dir="rtl" class="rtl"';
 if ($lang) {
-    echo ' lang="' . $lang . '"';
+    echo ' lang="' . Internationalization::rfc1766($lang) . '"';
 }
 
 // Dropped IE Support Warning

@@ -57,3 +57,39 @@
   // The agent panel swaps #header content on PJAX navigation.
   document.addEventListener('pjax:end', addToggle);
 })();
+
+/*
+ * Accessible names for controls that only show an icon or sit next to a
+ * text cell instead of a <label>. Screen readers otherwise announce them
+ * as a bare "link", "checkbox" or "combo box".
+ */
+(function () {
+  function text(el) { return (el && el.textContent || '').replace(/\s+/g, ' ').replace(/[:*]\s*$/, '').trim(); }
+  function label() {
+    var es = (document.documentElement.lang || '').toLowerCase().indexOf('es') === 0;
+    document.querySelectorAll('a, button').forEach(function (el) {
+      if (el.getAttribute('aria-label') || text(el)) return;
+      var t = el.getAttribute('data-original-title') || el.getAttribute('title') || el.getAttribute('data-title');
+      if (t) el.setAttribute('aria-label', t);
+    });
+    document.querySelectorAll('input:not([type=hidden]), select, textarea').forEach(function (el) {
+      if (el.getAttribute('aria-label') || el.getAttribute('aria-labelledby') || el.closest('label')) return;
+      if (el.id && document.querySelector('label[for="' + el.id + '"]')) return;
+      var t = '';
+      if (el.name === 'tids[]') {
+        var row = el.closest('tr'), num = row && row.querySelector('a.preview');
+        t = (es ? 'Seleccionar ticket ' : 'Select ticket ') + (num ? '#' + text(num) : '');
+      } else if (el.type === 'checkbox' && el.closest('tr')) {
+        t = es ? 'Seleccionar fila' : 'Select row';
+      } else {
+        var td = el.closest('td'), prev = td && td.previousElementSibling;
+        t = text(prev) || el.getAttribute('placeholder') || el.getAttribute('data-placeholder') || '';
+        if (!t && el.name === 'query') t = es ? 'Buscar' : 'Search';
+      }
+      if (t) el.setAttribute('aria-label', t);
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', function () { setTimeout(label, 0); });
+  else setTimeout(label, 0);
+  document.addEventListener('pjax:end', function () { setTimeout(label, 0); });
+})();

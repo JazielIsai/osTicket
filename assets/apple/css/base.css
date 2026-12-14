@@ -18,7 +18,7 @@
   /* Text */
   --ap-text: #1d1d1f;
   --ap-text-2: #6e6e73;
-  --ap-text-3: #86868b;
+  --ap-text-3: #6e6e73; /* 4.5:1 or more on white and on --ap-bg */
 
   /* Lines */
   --ap-separator: rgba(0, 0, 0, 0.08);
@@ -238,4 +238,13 @@ input[type="checkbox"], input[type="radio"] {
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition: none !important; animation: none !important; }
+}
+
+/* Keyboard focus for links and buttons (mouse clicks stay clean) */
+a:focus-visible, button:focus-visible, [role="button"]:focus-visible, [tabindex]:focus-visible,
+input[type=submit]:focus-visible, input[type=button]:focus-visible, summary:focus-visible {
+  outline: 2px solid var(--ap-blue) !important; outline-offset: 2px; border-radius: 6px;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; scroll-behavior: auto !important; }
 }
