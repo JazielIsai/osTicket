@@ -2,6 +2,7 @@
 
 <head>
     <style type="text/css">
+body { font-family: sans-serif; color: #1d1d1f; font-size: 10.5pt; }
 @page {
     header: html_def;
     footer: html_def;
@@ -19,30 +20,30 @@
 #ticket_thread .message,
 #ticket_thread .response,
 #ticket_thread .note {
-    margin-top:10px;
-    border:1px solid #aaa;
-    border-bottom:2px solid #aaa;
+    margin-top:12px;
+    border:0.3mm solid #d2d2d7;
 }
 #ticket_thread .header {
     text-align:left;
-    border-bottom:1px solid #aaa;
-    padding:3px;
+    border-bottom:0.3mm solid #e5e5ea;
+    padding:6px 8px;
     width: 100%;
     table-layout: fixed;
 }
 #ticket_thread .message .header {
-    background:#C3D9FF;
+    background:#f5f5f7;
 }
 #ticket_thread .response .header {
-    background:#DDD;
+    background:#e8f1fc;
 }
 #ticket_thread .note .header {
-    background:#FFE;
+    background:#fff8e1;
 }
 #ticket_thread .info {
-    padding:5px;
-    background: snow;
-    border-top: 0.3mm solid #ccc;
+    padding:6px 8px;
+    background: #fafafa;
+    border-top: 0.3mm solid #e5e5ea;
+    color: #6e6e73;
 }
 
 table.meta-data {
@@ -56,15 +57,17 @@ table.custom-data th {
 }
 table.custom-data th,
 table.meta-data th {
-    text-align: right;
-    background-color: #ddd;
-    padding: 3px 8px;
+    text-align: left;
+    background-color: #f5f5f7;
+    color: #6e6e73;
+    font-weight: normal;
+    padding: 5px 8px;
 }
 table.meta-data td {
-    padding: 3px 8px;
+    padding: 5px 8px;
 }
 .faded {
-    color:#666;
+    color:#6e6e73;
 }
 .pull-left {
     float: left;
@@ -103,7 +106,7 @@ div.hr {
 <?php if ($logo = $cfg->getClientLogo()) { ?>
     <img src="cid:<?php echo $logo->getKey(); ?>" class="logo"/>
 <?php } else { ?>
-    <img src="<?php echo INCLUDE_DIR . 'fpdf/print-logo.png'; ?>" class="logo"/>
+    <div style="font-size:16pt;font-weight:bold;color:#1d1d1f;"><?php echo Format::htmlchars($cfg->getTitle()); ?></div>
 <?php } ?>
     <div class="hr">&nbsp;</div>
     <table><tr>
